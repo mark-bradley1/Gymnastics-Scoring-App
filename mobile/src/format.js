@@ -1,0 +1,50 @@
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+// Turns "2026-11-14" into a local Date (avoids time zone shifts)
+export function parseIsoDate(iso) {
+  const [year, month, day] = iso.split('-').map(Number);
+  return new Date(year, month - 1, day);
+}
+
+// "2026-11-14" -> "Sat, Nov 14, 2026"
+export function formatMeetDate(iso) {
+  const d = parseIsoDate(iso);
+  return `${DAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+}
+
+// Today's date as "YYYY-MM-DD" in the phone's time zone
+export function todayIso() {
+  const t = new Date();
+  const mm = String(t.getMonth() + 1).padStart(2, '0');
+  const dd = String(t.getDate()).padStart(2, '0');
+  return `${t.getFullYear()}-${mm}-${dd}`;
+}
+
+export function isUpcoming(iso) {
+  return iso >= todayIso();
+}
+
+export function greeting() {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour < 18) return 'Good afternoon';
+  return 'Good evening';
+}
+
+// Short label for lists: "SLGC" if the gym has an abbreviation, otherwise the full name
+export function gymShortLabel(gym) {
+  if (!gym) return '';
+  return gym.abbreviation || gym.name;
+}
+
+// Full label for pickers: "Saint Louis Gym Center (SLGC)"
+export function gymFullLabel(gym) {
+  if (!gym) return '';
+  return gym.abbreviation ? `${gym.name} (${gym.abbreviation})` : gym.name;
+}
+
+export function todayLabel() {
+  const t = new Date();
+  return `${DAYS[t.getDay()]}, ${MONTHS[t.getMonth()]} ${t.getDate()}`;
+}
