@@ -1,7 +1,10 @@
 package org.example.gymnasticsscore.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
-import java.util.List;
+
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 @Entity
 public class Gymnast {
@@ -10,7 +13,12 @@ public class Gymnast {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String name;
+    @Column(nullable = false)
+    private String firstName;
+
+    @Column(nullable = false)
+    private String lastName;
+
     private int age;
     private String level;
     private String gender;
@@ -18,6 +26,16 @@ public class Gymnast {
     @ManyToOne
     @JoinColumn(name = "gym_id")
     private Gym gym;
+
+    // Parents linked to this gymnast (usually two). Any linked parent, or an admin, can change the gymnast.
+    @ManyToMany
+    @JoinTable(
+            name = "gymnast_parent",
+            joinColumns = @JoinColumn(name = "gymnast_id"),
+            inverseJoinColumns = @JoinColumn(name = "parent_id")
+    )
+    @JsonIgnoreProperties({"email", "role"})
+    private Set<AppUser> parents = new LinkedHashSet<>();
 
     public Long getId() {
         return id;
@@ -27,12 +45,25 @@ public class Gymnast {
         this.id = id;
     }
 
-    public String getName() {
-        return name;
+    public String getFirstName() {
+        return firstName;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+
+    // Full name for display, e.g. "Ava Brooks"
+    public String getName() {
+        return firstName + " " + lastName;
     }
 
     public int getAge() {
@@ -65,5 +96,13 @@ public class Gymnast {
 
     public void setGym(Gym gym) {
         this.gym = gym;
+    }
+
+    public Set<AppUser> getParents() {
+        return parents;
+    }
+
+    public void setParents(Set<AppUser> parents) {
+        this.parents = parents;
     }
 }

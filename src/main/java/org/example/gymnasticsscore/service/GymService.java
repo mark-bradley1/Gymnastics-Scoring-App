@@ -26,7 +26,8 @@ public class GymService {
             );
         }
         Gym gym = new Gym();
-        gym.setName(dto.getName());
+        gym.setName(dto.getName().trim());
+        gym.setAbbreviation(cleanAbbreviation(dto.getAbbreviation()));
 
         return gymRepository.save(gym);
     }
@@ -50,7 +51,8 @@ public class GymService {
             );
         }
 
-        gym.setName(dto.getName());
+        gym.setName(dto.getName().trim());
+        gym.setAbbreviation(cleanAbbreviation(dto.getAbbreviation()));
 
         return gymRepository.save(gym);
     }
@@ -60,5 +62,13 @@ public class GymService {
                 .orElseThrow(() -> new ResourceNotFoundException("Gym not found"));
 
         gymRepository.delete(gym);
+    }
+
+    // Blank input means "no abbreviation"
+    private String cleanAbbreviation(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        return value.trim();
     }
 }

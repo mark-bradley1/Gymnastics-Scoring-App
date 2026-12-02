@@ -13,6 +13,9 @@ public class Meet {
     private String name;
     private LocalDate date;
 
+    // Optional venue or address. The app links it to Apple Maps and Google Maps.
+    private String location;
+
     public Long getId() {
         return id;
     }
@@ -35,5 +38,13 @@ public class Meet {
 
     public void setDate(LocalDate date) {
         this.date = date;
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public void setLocation(String location) {
+        this.location = location;
     }
 }

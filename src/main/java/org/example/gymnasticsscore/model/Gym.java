@@ -13,6 +13,9 @@ public class Gym {
 
     private String name;
 
+    // Optional short form used in lists, e.g. "SLGC" for "Saint Louis Gym Center"
+    private String abbreviation;
+
     @OneToMany(mappedBy = "gym")
     @JsonIgnore
     private List<Gymnast> gymnasts;
@@ -31,6 +34,14 @@ public class Gym {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getAbbreviation() {
+        return abbreviation;
+    }
+
+    public void setAbbreviation(String abbreviation) {
+        this.abbreviation = abbreviation;
     }
 
     public List<Gymnast> getGymnasts() {

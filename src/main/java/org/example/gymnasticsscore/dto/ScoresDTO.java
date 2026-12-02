@@ -1,14 +1,24 @@
 package org.example.gymnasticsscore.dto;
 
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.NotNull;
 import org.example.gymnasticsscore.model.Event;
 
 public class ScoresDTO {
-    private double value;
-    private Event event;
-    private Long gymnastId;
-    private Long meetId;
 
-    // getters & setters
+    @DecimalMin(value = "0.0", message = "Score must be 0 or more")
+    @DecimalMax(value = "10.0", message = "Score must be 10 or less")
+    private double value;
+
+    @NotNull(message = "Event is required")
+    private Event event;
+
+    @NotNull(message = "Gymnast ID is required")
+    private Long gymnastId;
+
+    @NotNull(message = "Meet ID is required")
+    private Long meetId;
 
     public double getValue() {
         return value;

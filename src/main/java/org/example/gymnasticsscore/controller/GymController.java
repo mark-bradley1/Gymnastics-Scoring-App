@@ -3,6 +3,7 @@ package org.example.gymnasticsscore.controller;
 import org.example.gymnasticsscore.dto.GymDTO;
 import org.example.gymnasticsscore.model.Gym;
 import org.example.gymnasticsscore.service.GymService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
 
@@ -18,7 +19,9 @@ public class GymController {
         this.gymService = gymService;
     }
 
+    // Only admins manage the gym list. Everyone can view it.
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public Gym createGym(@Valid @RequestBody GymDTO dto) {
         return gymService.createGym(dto);
     }
@@ -34,11 +37,13 @@ public class GymController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public Gym updateGym(@PathVariable Long id, @Valid @RequestBody GymDTO dto) {
         return gymService.updateGym(id, dto);
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public void deleteGym(@PathVariable Long id) {
         gymService.deleteGym(id);
     }

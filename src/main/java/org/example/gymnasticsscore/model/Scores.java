@@ -1,7 +1,7 @@
 package org.example.gymnasticsscore.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
-import java.util.List;
 
 @Entity
 @Table(name = "scores")
@@ -24,6 +24,12 @@ public class Scores {
     @ManyToOne
     @JoinColumn(name = "meet_id", nullable = false)
     private Meet meet;
+
+    // The parent who entered (or last edited) this score
+    @ManyToOne
+    @JoinColumn(name = "entered_by_id")
+    @JsonIgnoreProperties({"email", "role"})
+    private AppUser enteredBy;
 
     public Scores() {}
 
@@ -72,5 +78,23 @@ public class Scores {
 
     public void setMeet(Meet meet) {
         this.meet = meet;
+    }
+
+    public AppUser getEnteredBy() {
+        return enteredBy;
+    }
+
+    public void setEnteredBy(AppUser enteredBy) {
+        this.enteredBy = enteredBy;
+    }
+
+    // True when someone who isn't one of the gymnast's linked parents entered this score.
+    // Serialized as "enteredOutsideOwnership" so the app can show a note.
+    public boolean isEnteredOutsideOwnership() {
+        if (gymnast == null || enteredBy == null) {
+            return false;
+        }
+        return gymnast.getParents().stream()
+                .noneMatch(parent -> parent.getId().equals(enteredBy.getId()));
     }
 }

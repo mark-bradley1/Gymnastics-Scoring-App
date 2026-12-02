@@ -1,10 +1,16 @@
 package org.example.gymnasticsscore.service;
 
 import org.example.gymnasticsscore.dto.MeetDTO;
+import org.example.gymnasticsscore.exception.BusinessRuleException;
 import org.example.gymnasticsscore.exception.ResourceNotFoundException;
 import org.example.gymnasticsscore.model.Meet;
+import org.example.gymnasticsscore.model.Scores;
+import org.example.gymnasticsscore.repository.MeetEntryRepository;
 import org.example.gymnasticsscore.repository.MeetRepository;
+import org.example.gymnasticsscore.repository.ScoresRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -12,9 +18,18 @@ import java.util.List;
 public class MeetService {
 
     private final MeetRepository meetRepository;
+    private final MeetEntryRepository meetEntryRepository;
+    private final ScoresRepository scoresRepository;
+    private final boolean allowDeleteWithScores;
 
-    public MeetService(MeetRepository meetRepository) {
+    public MeetService(MeetRepository meetRepository,
+                       MeetEntryRepository meetEntryRepository,
+                       ScoresRepository scoresRepository,
+                       @Value("${app.meets.allow-delete-with-scores:true}") boolean allowDeleteWithScores) {
         this.meetRepository = meetRepository;
+        this.meetEntryRepository = meetEntryRepository;
+        this.scoresRepository = scoresRepository;
+        this.allowDeleteWithScores = allowDeleteWithScores;
     }
 
     public Meet createMeet(MeetDTO dto) {
@@ -22,6 +37,7 @@ public class MeetService {
 
         meet.setName(dto.getName());
         meet.setDate(dto.getDate());
+        meet.setLocation(cleanLocation(dto.getLocation()));
 
         return meetRepository.save(meet);
     }
@@ -42,15 +58,29 @@ public class MeetService {
 
         meet.setName(dto.getName());
         meet.setDate(dto.getDate());
+        meet.setLocation(cleanLocation(dto.getLocation()));
 
         return meetRepository.save(meet);
     }
 
+    // Blank location is stored as null so "no location" is consistent
+    private String cleanLocation(String location) {
+        return location == null || location.isBlank() ? null : location.trim();
+    }
+
+    // While testing (app.meets.allow-delete-with-scores=true) the meet is removed together with its
+    // gymnast entries and scores. Before deploying, set it to false so meets with scores are protected.
+    @Transactional
     public void deleteMeet(Long id) {
+        Meet meet = getMeetById(id);
 
-        Meet meet = meetRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Meet not found"));
+        List<Scores> scores = scoresRepository.findByMeet_Id(id);
+        if (!scores.isEmpty() && !allowDeleteWithScores) {
+            throw new BusinessRuleException("This meet has scores recorded and can't be deleted");
+        }
 
+        scoresRepository.deleteAll(scores);
+        meetEntryRepository.deleteAll(meetEntryRepository.findByMeet_Id(id));
         meetRepository.delete(meet);
     }
 }
