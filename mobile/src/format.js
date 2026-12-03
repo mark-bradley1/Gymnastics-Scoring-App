@@ -30,6 +30,20 @@ export function normalizeIsoDateInput(text) {
   return `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6, 8)}`;
 }
 
+// Age in whole years on today's date, from a "YYYY-MM-DD" birth date. Null if the date isn't valid.
+export function ageFromIsoDate(iso) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return null;
+  const birth = parseIsoDate(iso);
+  if (Number.isNaN(birth.getTime())) return null;
+  const today = new Date();
+  let years = today.getFullYear() - birth.getFullYear();
+  const hadBirthdayYet =
+    today.getMonth() > birth.getMonth() ||
+    (today.getMonth() === birth.getMonth() && today.getDate() >= birth.getDate());
+  if (!hadBirthdayYet) years -= 1;
+  return years;
+}
+
 // Today's date as "YYYY-MM-DD" in the phone's time zone
 export function todayIso() {
   const t = new Date();

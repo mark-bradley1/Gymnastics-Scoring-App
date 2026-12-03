@@ -41,7 +41,7 @@ public class GymnastService {
 
         gymnast.setFirstName(dto.getFirstName().trim());
         gymnast.setLastName(dto.getLastName().trim());
-        gymnast.setAge(dto.getAge());
+        gymnast.setBirthDate(dto.getBirthDate());
         gymnast.setLevel(dto.getLevel());
         gymnast.setGender(dto.getGender());
         gymnast.setGym(gym);
@@ -69,7 +69,7 @@ public class GymnastService {
 
         gymnast.setFirstName(dto.getFirstName().trim());
         gymnast.setLastName(dto.getLastName().trim());
-        gymnast.setAge(dto.getAge());
+        gymnast.setBirthDate(dto.getBirthDate());
         gymnast.setLevel(dto.getLevel());
         gymnast.setGender(dto.getGender());
         gymnast.setGym(gym);

@@ -3,6 +3,8 @@ package org.example.gymnasticsscore.model;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 
+import java.time.LocalDate;
+import java.time.Period;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
@@ -19,7 +21,8 @@ public class Gymnast {
     @Column(nullable = false)
     private String lastName;
 
-    private int age;
+    // Stored as a birth date. Age is worked out from it (see getAge), so it stays correct each year.
+    private LocalDate birthDate;
     private String level;
     private String gender;
 
@@ -66,12 +69,17 @@ public class Gymnast {
         return firstName + " " + lastName;
     }
 
-    public int getAge() {
-        return age;
+    public LocalDate getBirthDate() {
+        return birthDate;
     }
 
-    public void setAge(int age) {
-        this.age = age;
+    public void setBirthDate(LocalDate birthDate) {
+        this.birthDate = birthDate;
+    }
+
+    // Age today, calculated from the birth date. Null when no birth date is set.
+    public Integer getAge() {
+        return birthDate == null ? null : Period.between(birthDate, LocalDate.now()).getYears();
     }
 
     public String getLevel() {

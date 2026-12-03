@@ -116,7 +116,8 @@ export default function GymnastDetailScreen({ route, navigation }) {
           <Text style={styles.title}>{gymnast.name}</Text>
           <Text style={styles.text}>Level: {formatLevel(gymnast.level)}</Text>
           <Text style={styles.text}>Gender: {gymnast.gender}</Text>
-          <Text style={styles.text}>Age: {gymnast.age}</Text>
+          <Text style={styles.text}>Birth date: {gymnast.birthDate || 'Not set'}</Text>
+          <Text style={styles.text}>Age: {gymnast.age ?? 'Not set'}</Text>
           <Text style={styles.text}>Gym: {gymFullLabel(gymnast.gym)}</Text>
           <Text style={styles.text}>
             Parents: {(gymnast.parents || []).map((parent) => parent.displayName).join(', ') || 'None'}

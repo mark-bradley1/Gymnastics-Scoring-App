@@ -1,11 +1,12 @@
 package org.example.gymnasticsscore.dto;
 
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Past;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+
+import java.time.LocalDate;
 
 public class GymnastDTO {
 
@@ -17,9 +18,9 @@ public class GymnastDTO {
     @Size(max = 50, message = "Last name must be 50 characters or less")
     private String lastName;
 
-    @Min(value = 1, message = "Age must be at least 1")
-    @Max(value = 100, message = "Age must be 100 or less")
-    private int age;
+    @NotNull(message = "Birth date is required")
+    @Past(message = "Birth date must be in the past")
+    private LocalDate birthDate;
 
     @NotBlank(message = "Level is required")
     @Pattern(regexp = "^(10|[1-9])$", message = "Level must be 1 to 10")
@@ -50,12 +51,12 @@ public class GymnastDTO {
         this.lastName = lastName;
     }
 
-    public int getAge() {
-        return age;
+    public LocalDate getBirthDate() {
+        return birthDate;
     }
 
-    public void setAge(int age) {
-        this.age = age;
+    public void setBirthDate(LocalDate birthDate) {
+        this.birthDate = birthDate;
     }
 
     public String getLevel() {

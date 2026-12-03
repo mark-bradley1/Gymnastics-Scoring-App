@@ -3,7 +3,7 @@ import { ScrollView, Text } from 'react-native';
 import { api } from '../api';
 import { useAuth } from '../AuthContext';
 import { Btn, ErrorText, Field, Select } from '../components';
-import { gymFullLabel } from '../format';
+import { ageFromIsoDate, gymFullLabel, normalizeIsoDateInput, todayIso } from '../format';
 import { GENDER_OPTIONS, LEVEL_OPTIONS } from '../options';
 import { can, isLinkedTo } from '../permissions';
 import { styles } from '../styles';
@@ -17,7 +17,7 @@ export default function GymnastFormScreen({ route, navigation }) {
 
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
-  const [age, setAge] = useState('');
+  const [birthDate, setBirthDate] = useState('');
   const [level, setLevel] = useState(null);
   const [gender, setGender] = useState(null);
   const [gymId, setGymId] = useState(null);
@@ -44,7 +44,7 @@ export default function GymnastFormScreen({ route, navigation }) {
           const g = await api.getGymnast(gymnastId);
           setFirstName(g.firstName);
           setLastName(g.lastName);
-          setAge(String(g.age));
+          setBirthDate(g.birthDate || '');
           setLevel(g.level);
           setGender(g.gender);
           setGymId(g.gym ? g.gym.id : null);
@@ -59,9 +59,10 @@ export default function GymnastFormScreen({ route, navigation }) {
   const save = async () => {
     setError('');
     if (!firstName.trim() || !lastName.trim()) return setError('Enter the gymnast\'s first and last name');
-    const ageNumber = Number(age);
-    if (!Number.isInteger(ageNumber) || ageNumber < 1 || ageNumber > 100) {
-      return setError('Age must be a whole number from 1 to 100');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) return setError('Birth date must look like 2016-03-14');
+    const age = ageFromIsoDate(birthDate);
+    if (age === null || age < 0 || birthDate > todayIso()) {
+      return setError('Enter a real birth date that is in the past');
     }
     if (!level) return setError('Choose a level');
     if (!gender) return setError('Choose a gender');
@@ -72,7 +73,7 @@ export default function GymnastFormScreen({ route, navigation }) {
       const dto = {
         firstName: firstName.trim(),
         lastName: lastName.trim(),
-        age: ageNumber,
+        birthDate,
         level,
         gender,
         gymId,
@@ -104,7 +105,18 @@ export default function GymnastFormScreen({ route, navigation }) {
 
       <Field label="First name" value={firstName} onChangeText={setFirstName} autoCapitalize="words" editable={canEdit} />
       <Field label="Last name" value={lastName} onChangeText={setLastName} autoCapitalize="words" editable={canEdit} />
-      <Field label="Age" value={age} onChangeText={setAge} keyboardType="number-pad" editable={canEdit} />
+      <Field
+        label="Birth date"
+        value={birthDate}
+        onChangeText={setBirthDate}
+        onBlur={() => setBirthDate(normalizeIsoDateInput(birthDate))}
+        placeholder="2016-03-14 or 20160314"
+        keyboardType="number-pad"
+        editable={canEdit}
+      />
+      {ageFromIsoDate(birthDate) !== null ? (
+        <Text style={styles.muted}>Age today: {ageFromIsoDate(birthDate)}</Text>
+      ) : null}
       <Select
         label="Level"
         value={level}
