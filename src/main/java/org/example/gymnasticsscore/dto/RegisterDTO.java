@@ -1,5 +1,6 @@
 package org.example.gymnasticsscore.dto;
 
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -25,6 +26,18 @@ public class RegisterDTO {
 
     // Optional. Sign-up accepts PARENT or SUPPORTER (default PARENT). Admins can set any role when creating accounts.
     private Role role;
+
+    // Must be true. The person agrees to the privacy notice in the app before an account is created.
+    @AssertTrue(message = "You must agree to the privacy notice to create an account")
+    private boolean privacyConsent;
+
+    public boolean isPrivacyConsent() {
+        return privacyConsent;
+    }
+
+    public void setPrivacyConsent(boolean privacyConsent) {
+        this.privacyConsent = privacyConsent;
+    }
 
     public Role getRole() {
         return role;

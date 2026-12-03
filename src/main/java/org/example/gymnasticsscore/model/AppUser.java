@@ -3,6 +3,8 @@ package org.example.gymnasticsscore.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
+import java.time.Instant;
+
 @Entity
 @Table(name = "app_user")
 public class AppUser {
@@ -27,6 +29,9 @@ public class AppUser {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Role role = Role.PARENT;
+
+    // When the person agreed to the privacy notice. Required before an account is created.
+    private Instant consentedAt;
 
     public Long getId() {
         return id;
@@ -79,5 +84,13 @@ public class AppUser {
 
     public void setRole(Role role) {
         this.role = role;
+    }
+
+    public Instant getConsentedAt() {
+        return consentedAt;
+    }
+
+    public void setConsentedAt(Instant consentedAt) {
+        this.consentedAt = consentedAt;
     }
 }

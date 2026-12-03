@@ -14,6 +14,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
 
@@ -57,6 +58,7 @@ public class AppUserService {
         user.setLastName(dto.getLastName().trim());
         user.setPasswordHash(passwordEncoder.encode(dto.getPassword()));
         user.setRole(role);
+        user.setConsentedAt(Instant.now());
 
         return appUserRepository.save(user);
     }

@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-nati
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../api';
 import { Btn, ErrorText, Field } from '../components';
+import PrivacyConsent from '../PrivacyConsent';
 import { SIGNUP_ROLE_OPTIONS } from '../permissions';
 import { colors, radius, shadow, styles } from '../styles';
 
@@ -11,6 +12,7 @@ export default function LoginScreen({ onSignIn }) {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [role, setRole] = useState('PARENT');
+  const [consent, setConsent] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -28,6 +30,10 @@ export default function LoginScreen({ onSignIn }) {
       setError('Enter your first and last name');
       return;
     }
+    if (isRegister && !consent) {
+      setError('Agree to the privacy notice to create an account');
+      return;
+    }
 
     setBusy(true);
     try {
@@ -38,6 +44,7 @@ export default function LoginScreen({ onSignIn }) {
           firstName: firstName.trim(),
           lastName: lastName.trim(),
           role,
+          privacyConsent: consent,
         });
       }
       await onSignIn({ email: email.trim(), password });
@@ -123,6 +130,8 @@ export default function LoginScreen({ onSignIn }) {
           onChangeText={setPassword}
           secureTextEntry
         />
+
+        {isRegister ? <PrivacyConsent checked={consent} onChange={setConsent} label="I agree to the privacy notice" /> : null}
 
         <ErrorText>{error}</ErrorText>
         {busy ? <ActivityIndicator color={colors.primary} style={{ marginBottom: 12 }} /> : null}

@@ -4,10 +4,11 @@ import { useFocusEffect } from '@react-navigation/native';
 import { api } from '../api';
 import { useAuth } from '../AuthContext';
 import { Btn, Chip, ErrorText, Field } from '../components';
+import PrivacyConsent from '../PrivacyConsent';
 import { ROLE_OPTIONS } from '../permissions';
 import { colors, styles } from '../styles';
 
-const EMPTY_FORM = { firstName: '', lastName: '', email: '', password: '', role: 'PARENT' };
+const EMPTY_FORM = { firstName: '', lastName: '', email: '', password: '', role: 'PARENT', privacyConsent: false };
 
 // Admin only: see every account, change its role, and create new accounts directly.
 export default function AccountsScreen() {
@@ -83,6 +84,7 @@ export default function AccountsScreen() {
     if (!form.firstName.trim() || !form.lastName.trim()) return setError('Enter the first and last name');
     if (!form.email.trim()) return setError('Enter an email');
     if (form.password.length < 8) return setError('The temporary password must be at least 8 characters');
+    if (!form.privacyConsent) return setError('The person must agree to the privacy notice first');
 
     setBusy(true);
     try {
@@ -92,6 +94,7 @@ export default function AccountsScreen() {
         email: form.email.trim(),
         password: form.password,
         role: form.role,
+        privacyConsent: form.privacyConsent,
       });
       setMessage(`Created ${created.displayName}. Share the temporary password with them.`);
       setForm(EMPTY_FORM);
@@ -159,6 +162,11 @@ export default function AccountsScreen() {
                   />
                 ))}
               </View>
+              <PrivacyConsent
+                checked={form.privacyConsent}
+                onChange={(value) => setForm((current) => ({ ...current, privacyConsent: value }))}
+                label="The person has agreed to the privacy notice"
+              />
               <Btn title="Create account" onPress={createAccount} disabled={busy} />
             </View>
           ) : null}
