@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -37,6 +38,7 @@ public class MeetService {
 
         meet.setName(dto.getName());
         meet.setDate(dto.getDate());
+        meet.setEndDate(cleanEndDate(dto));
         meet.setLocation(cleanLocation(dto.getLocation()));
 
         return meetRepository.save(meet);
@@ -58,9 +60,23 @@ public class MeetService {
 
         meet.setName(dto.getName());
         meet.setDate(dto.getDate());
+        meet.setEndDate(cleanEndDate(dto));
         meet.setLocation(cleanLocation(dto.getLocation()));
 
         return meetRepository.save(meet);
+    }
+
+    // No end date, or an end date equal to the start date, is stored as null (a single-day meet).
+    // An end date before the start date is rejected.
+    private LocalDate cleanEndDate(MeetDTO dto) {
+        LocalDate end = dto.getEndDate();
+        if (end == null || end.equals(dto.getDate())) {
+            return null;
+        }
+        if (end.isBefore(dto.getDate())) {
+            throw new BusinessRuleException("The end date can't be before the start date");
+        }
+        return end;
     }
 
     // Blank location is stored as null so "no location" is consistent

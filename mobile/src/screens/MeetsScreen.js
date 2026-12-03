@@ -4,7 +4,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { api } from '../api';
 import { useAuth } from '../AuthContext';
 import { EmptyState, ErrorText } from '../components';
-import { formatMeetDate, isUpcoming } from '../format';
+import { formatMeetDates, isUpcoming, meetLastDay } from '../format';
 import { can } from '../permissions';
 import { colors, styles } from '../styles';
 
@@ -53,7 +53,7 @@ export default function MeetsScreen({ navigation }) {
       keyExtractor={(item) => String(item.id)}
       ListHeaderComponent={<ErrorText>{error}</ErrorText>}
       renderItem={({ item }) => {
-        const upcoming = isUpcoming(item.date);
+        const upcoming = isUpcoming(meetLastDay(item));
         return (
           <Pressable
             style={({ pressed }) => [styles.card, { opacity: pressed ? 0.9 : 1 }]}
@@ -62,7 +62,7 @@ export default function MeetsScreen({ navigation }) {
             <View style={styles.row}>
               <View style={{ flex: 1, paddingRight: 8 }}>
                 <Text style={styles.bold}>{item.name}</Text>
-                <Text style={styles.muted}>{formatMeetDate(item.date)}</Text>
+                <Text style={styles.muted}>{formatMeetDates(item)}</Text>
                 {item.location ? <Text style={styles.muted}>{item.location}</Text> : null}
               </View>
               <View style={[styles.pill, !upcoming && { backgroundColor: colors.chip }]}>

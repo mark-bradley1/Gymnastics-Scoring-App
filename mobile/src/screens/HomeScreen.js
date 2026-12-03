@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { api } from '../api';
 import { useAuth } from '../AuthContext';
 import { Btn, EmptyState, ErrorText } from '../components';
-import { formatMeetDate, greeting, gymShortLabel, isUpcoming, todayLabel } from '../format';
+import { formatMeetDates, greeting, gymShortLabel, isUpcoming, meetLastDay, todayLabel } from '../format';
 import { formatLevel } from '../options';
 import { can, isLinkedTo, ROLE_LABELS } from '../permissions';
 import { colors, styles } from '../styles';
@@ -38,7 +38,7 @@ export default function HomeScreen({ navigation }) {
 
   const firstName = user ? user.firstName : 'there';
   const myGymnasts = user ? gymnasts.filter((g) => isLinkedTo(g, user)) : [];
-  const upcoming = meets.filter((m) => isUpcoming(m.date)).sort((a, b) => a.date.localeCompare(b.date));
+  const upcoming = meets.filter((m) => isUpcoming(meetLastDay(m))).sort((a, b) => a.date.localeCompare(b.date));
   const nextMeets = upcoming.slice(0, 3);
 
   const showMeetActions = can.manageMeets(user);
@@ -126,7 +126,7 @@ export default function HomeScreen({ navigation }) {
             <View style={styles.row}>
               <View style={{ flex: 1, paddingRight: 8 }}>
                 <Text style={styles.bold}>{meet.name}</Text>
-                <Text style={styles.muted}>{formatMeetDate(meet.date)}</Text>
+                <Text style={styles.muted}>{formatMeetDates(meet)}</Text>
               </View>
               <Ionicons name="chevron-forward" size={20} color={colors.muted} />
             </View>

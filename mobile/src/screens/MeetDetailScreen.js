@@ -7,6 +7,7 @@ import { openInMaps, showAppleMaps } from '../maps';
 import { useAuth } from '../AuthContext';
 import { can } from '../permissions';
 import { Btn, ErrorText } from '../components';
+import { formatMeetDates } from '../format';
 import { formatLevel } from '../options';
 import { styles } from '../styles';
 
@@ -90,7 +91,7 @@ export default function MeetDetailScreen({ route, navigation }) {
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
-      {meet ? <Text style={styles.muted}>{meet.date}</Text> : null}
+      {meet ? <Text style={styles.muted}>{formatMeetDates(meet)}</Text> : null}
       {meet?.location ? (
         <View style={styles.card}>
           <Text style={styles.bold}>{meet.location}</Text>

@@ -6,7 +6,7 @@ import { useAuth } from '../AuthContext';
 import { showConfirm } from '../confirm';
 import { Btn, ErrorText, Field } from '../components';
 import { EVENT_LABELS, formatScore } from '../events';
-import { gymFullLabel } from '../format';
+import { formatMeetDates, gymFullLabel } from '../format';
 import { formatLevel } from '../options';
 import { can, isLinkedTo } from '../permissions';
 import { styles } from '../styles';
@@ -161,7 +161,7 @@ export default function GymnastDetailScreen({ route, navigation }) {
       {byMeet.map(({ meet, scores: meetScores }) => (
         <View key={meet.id} style={styles.card}>
           <Text style={styles.bold}>{meet.name}</Text>
-          <Text style={styles.muted}>{meet.date}</Text>
+          <Text style={styles.muted}>{formatMeetDates(meet)}</Text>
           {meetScores.map((score) => (
             <View key={score.id} style={{ marginTop: 8 }}>
               <View style={styles.row}>

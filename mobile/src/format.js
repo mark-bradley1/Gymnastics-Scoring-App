@@ -13,6 +13,26 @@ export function formatMeetDate(iso) {
   return `${DAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
 }
 
+// Shows a meet's date or date range.
+// Single day: "Sat, Dec 5, 2026". Same month: "Dec 5-6, 2026". Otherwise both full dates.
+export function formatMeetDates(meet) {
+  if (!meet) return '';
+  if (!meet.endDate || meet.endDate === meet.date) return formatMeetDate(meet.date);
+
+  const start = parseIsoDate(meet.date);
+  const end = parseIsoDate(meet.endDate);
+  const sameMonth = start.getFullYear() === end.getFullYear() && start.getMonth() === end.getMonth();
+  if (sameMonth) {
+    return `${MONTHS[start.getMonth()]} ${start.getDate()}-${end.getDate()}, ${start.getFullYear()}`;
+  }
+  return `${formatMeetDate(meet.date)} - ${formatMeetDate(meet.endDate)}`;
+}
+
+// The last day of a meet, used to decide whether it is still upcoming
+export function meetLastDay(meet) {
+  return meet.endDate || meet.date;
+}
+
 // Fixes date typing on blur: "20261205" (or "2026-12-05", "2026/12/05") becomes "2026-12-05".
 // Input that isn't a real date is returned unchanged so the form can show its own error.
 export function normalizeIsoDateInput(text) {
