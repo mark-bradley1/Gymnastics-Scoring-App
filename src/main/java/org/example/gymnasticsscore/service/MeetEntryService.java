@@ -7,6 +7,7 @@ import org.example.gymnasticsscore.model.Gymnast;
 import org.example.gymnasticsscore.model.Meet;
 import org.example.gymnasticsscore.model.MeetEntry;
 import org.example.gymnasticsscore.repository.GymnastRepository;
+import org.example.gymnasticsscore.repository.ManualPlaceRepository;
 import org.example.gymnasticsscore.repository.MeetEntryRepository;
 import org.example.gymnasticsscore.repository.MeetRepository;
 import org.springframework.stereotype.Service;
@@ -22,13 +23,16 @@ public class MeetEntryService {
     private final MeetEntryRepository meetEntryRepository;
     private final GymnastRepository gymnastRepository;
     private final MeetRepository meetRepository;
+    private final ManualPlaceRepository manualPlaceRepository;
 
     public MeetEntryService(MeetEntryRepository meetEntryRepository,
                             GymnastRepository gymnastRepository,
-                            MeetRepository meetRepository) {
+                            MeetRepository meetRepository,
+                            ManualPlaceRepository manualPlaceRepository) {
         this.meetEntryRepository = meetEntryRepository;
         this.gymnastRepository = gymnastRepository;
         this.meetRepository = meetRepository;
+        this.manualPlaceRepository = manualPlaceRepository;
     }
 
     public MeetEntry createMeetEntry(MeetEntryDTO dto) {
@@ -71,6 +75,13 @@ public class MeetEntryService {
             throw new DuplicateResourceException(DUPLICATE_MESSAGE);
         }
 
+        // Places belong to one gymnast in one meet. If the entry now points at someone else, they no longer apply.
+        boolean moved = !entry.getGymnast().getId().equals(gymnast.getId())
+                || !entry.getMeet().getId().equals(meet.getId());
+        if (moved) {
+            manualPlaceRepository.deleteAll(manualPlaceRepository.findByMeetEntry_Id(id));
+        }
+
         entry.setGymnast(gymnast);
         entry.setMeet(meet);
 
@@ -79,6 +90,7 @@ public class MeetEntryService {
 
     public void deleteMeetEntry(Long id) {
         MeetEntry entry = getMeetEntry(id);
+        manualPlaceRepository.deleteAll(manualPlaceRepository.findByMeetEntry_Id(id));
         meetEntryRepository.delete(entry);
     }
 

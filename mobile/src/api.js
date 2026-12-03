@@ -75,6 +75,9 @@ export const api = {
   updateMeet: (id, dto) => request('PUT', `/meets/${id}`, dto),
   deleteMeet: (id) => request('DELETE', `/meets/${id}`),
   getMeetResults: (meetId) => request('GET', `/meets/${meetId}/results`),
+  // place: a whole number, or null to go back to the calculated place. event: null for all-around.
+  setMeetPlace: (meetId, { gymnastId, event, place }) =>
+    request('PUT', `/meets/${meetId}/places`, { gymnastId, event, place }),
 
   // Meet entries (which gymnasts are in which meet)
   getMeetEntries: (meetId) => request('GET', `/meet-entries?meetId=${meetId}`),

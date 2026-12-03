@@ -5,6 +5,7 @@ import org.example.gymnasticsscore.exception.BusinessRuleException;
 import org.example.gymnasticsscore.exception.ResourceNotFoundException;
 import org.example.gymnasticsscore.model.Meet;
 import org.example.gymnasticsscore.model.Scores;
+import org.example.gymnasticsscore.repository.ManualPlaceRepository;
 import org.example.gymnasticsscore.repository.MeetEntryRepository;
 import org.example.gymnasticsscore.repository.MeetRepository;
 import org.example.gymnasticsscore.repository.ScoresRepository;
@@ -21,15 +22,18 @@ public class MeetService {
     private final MeetRepository meetRepository;
     private final MeetEntryRepository meetEntryRepository;
     private final ScoresRepository scoresRepository;
+    private final ManualPlaceRepository manualPlaceRepository;
     private final boolean allowDeleteWithScores;
 
     public MeetService(MeetRepository meetRepository,
                        MeetEntryRepository meetEntryRepository,
                        ScoresRepository scoresRepository,
+                       ManualPlaceRepository manualPlaceRepository,
                        @Value("${app.meets.allow-delete-with-scores:true}") boolean allowDeleteWithScores) {
         this.meetRepository = meetRepository;
         this.meetEntryRepository = meetEntryRepository;
         this.scoresRepository = scoresRepository;
+        this.manualPlaceRepository = manualPlaceRepository;
         this.allowDeleteWithScores = allowDeleteWithScores;
     }
 
@@ -96,6 +100,7 @@ public class MeetService {
         }
 
         scoresRepository.deleteAll(scores);
+        manualPlaceRepository.deleteAll(manualPlaceRepository.findByMeetEntry_Meet_Id(id));
         meetEntryRepository.deleteAll(meetEntryRepository.findByMeet_Id(id));
         meetRepository.delete(meet);
     }
