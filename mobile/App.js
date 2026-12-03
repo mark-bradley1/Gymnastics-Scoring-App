@@ -20,6 +20,7 @@ import GymsScreen from './src/screens/GymsScreen';
 import EnterScoreScreen from './src/screens/EnterScoreScreen';
 import ResultsScreen from './src/screens/ResultsScreen';
 import AccountsScreen from './src/screens/AccountsScreen';
+import ChangePasswordScreen from './src/screens/ChangePasswordScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -91,6 +92,7 @@ export default function App() {
             <Stack.Screen name="EnterScore" component={EnterScoreScreen} options={{ title: 'Enter Scores' }} />
             <Stack.Screen name="Results" component={ResultsScreen} options={{ title: 'Results' }} />
             <Stack.Screen name="Accounts" component={AccountsScreen} options={{ title: 'Accounts' }} />
+            <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} options={{ title: 'Change password' }} />
           </Stack.Navigator>
         ) : (
           <Stack.Navigator screenOptions={headerOptions}>

@@ -51,6 +51,11 @@ export const api = {
   getUsers: () => request('GET', '/users'),
   setUserRole: (id, role) => request('PUT', `/users/${id}/role`, { role }),
   createAccount: (dto) => request('POST', '/users', dto),
+  // Signed-in user changes their own password (needs the current one)
+  changeMyPassword: (currentPassword, newPassword) =>
+    request('PUT', '/users/me/password', { currentPassword, newPassword }),
+  // Admin sets a temporary password for another account
+  resetUserPassword: (id, newPassword) => request('PUT', `/users/${id}/password`, { newPassword }),
 
   // Gyms
   getGyms: () => request('GET', '/gyms'),

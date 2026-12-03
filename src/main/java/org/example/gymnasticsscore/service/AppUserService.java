@@ -1,5 +1,6 @@
 package org.example.gymnasticsscore.service;
 
+import org.example.gymnasticsscore.dto.ChangePasswordDTO;
 import org.example.gymnasticsscore.dto.RegisterDTO;
 import org.example.gymnasticsscore.exception.BusinessRuleException;
 import org.example.gymnasticsscore.exception.DuplicateResourceException;
@@ -74,6 +75,27 @@ public class AppUserService {
         user.setRole(role);
 
         return appUserRepository.save(user);
+    }
+
+    // Any signed-in user changes their own password. The current password must be correct.
+    public void changeOwnPassword(ChangePasswordDTO dto, AppUser currentUser) {
+        AppUser user = appUserRepository.findById(currentUser.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        if (!passwordEncoder.matches(dto.getCurrentPassword(), user.getPasswordHash())) {
+            throw new BusinessRuleException("The current password is incorrect");
+        }
+        user.setPasswordHash(passwordEncoder.encode(dto.getNewPassword()));
+        appUserRepository.save(user);
+    }
+
+    // Admin only: sets a temporary password for an account, e.g. when someone forgets theirs.
+    // There is no email reset yet, so the admin shares the new password with the person.
+    public void resetPassword(Long id, String newPassword) {
+        AppUser user = appUserRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        user.setPasswordHash(passwordEncoder.encode(newPassword));
+        appUserRepository.save(user);
     }
 
     public AppUser getCurrentUser(Authentication authentication) {

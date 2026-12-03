@@ -18,6 +18,8 @@ export default function AccountsScreen() {
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
   const [busy, setBusy] = useState(false);
+  const [resetId, setResetId] = useState(null); // account whose password is being reset
+  const [resetPassword, setResetPassword] = useState('');
 
   const load = useCallback(async () => {
     try {
@@ -41,6 +43,33 @@ export default function AccountsScreen() {
     try {
       const updated = await api.setUserRole(account.id, role);
       setAccounts((list) => list.map((a) => (a.id === updated.id ? updated : a)));
+    } catch (e) {
+      setError(e.message);
+    }
+  };
+
+  const openReset = (account) => {
+    setError('');
+    setMessage('');
+    setResetPassword('');
+    setResetId(account.id);
+  };
+
+  const closeReset = () => {
+    setResetId(null);
+    setResetPassword('');
+  };
+
+  // Sets a temporary password for another account. Their saved sign-in stops working,
+  // so they need to sign in again with the temporary password.
+  const resetAccountPassword = async (account) => {
+    setError('');
+    setMessage('');
+    if (resetPassword.length < 8) return setError('The temporary password must be at least 8 characters');
+    try {
+      await api.resetUserPassword(account.id, resetPassword);
+      setMessage(`Password reset for ${account.displayName}. Share the temporary password with them.`);
+      closeReset();
     } catch (e) {
       setError(e.message);
     }
@@ -156,6 +185,26 @@ export default function AccountsScreen() {
                 />
               ))}
             </View>
+            {isMe ? null : resetId === item.id ? (
+              <View style={{ marginTop: 10 }}>
+                <Field
+                  label="New temporary password (at least 8 characters)"
+                  value={resetPassword}
+                  onChangeText={setResetPassword}
+                  secureTextEntry
+                  autoCapitalize="none"
+                />
+                <Btn title="Save temporary password" onPress={() => resetAccountPassword(item)} />
+                <Btn variant="secondary" title="Cancel" onPress={closeReset} />
+              </View>
+            ) : (
+              <Btn
+                variant="secondary"
+                title="Reset password"
+                icon="key-outline"
+                onPress={() => openReset(item)}
+              />
+            )}
           </View>
         );
       }}

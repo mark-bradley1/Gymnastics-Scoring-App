@@ -181,6 +181,12 @@ export default function HomeScreen({ navigation }) {
         {can.manageAccounts(user) ? (
           <Btn variant="secondary" title="Manage accounts" icon="people-circle-outline" onPress={() => navigation.navigate('Accounts')} />
         ) : null}
+        <Btn
+          variant="secondary"
+          title="Change password"
+          icon="key-outline"
+          onPress={() => navigation.navigate('ChangePassword')}
+        />
         <Btn variant="secondary" title="Sign out" icon="log-out-outline" onPress={signOut} />
       </View>
     </ScrollView>

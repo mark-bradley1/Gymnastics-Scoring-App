@@ -1,7 +1,9 @@
 package org.example.gymnasticsscore.controller;
 
 import jakarta.validation.Valid;
+import org.example.gymnasticsscore.dto.ChangePasswordDTO;
 import org.example.gymnasticsscore.dto.RegisterDTO;
+import org.example.gymnasticsscore.dto.ResetPasswordDTO;
 import org.example.gymnasticsscore.dto.RoleDTO;
 import org.example.gymnasticsscore.model.AppUser;
 import org.example.gymnasticsscore.service.AppUserService;
@@ -40,11 +42,24 @@ public class UserController {
         return appUserService.getCurrentUser(authentication);
     }
 
+    // Any signed-in user changes their own password (needs the current one)
+    @PutMapping("/me/password")
+    public void changeOwnPassword(@Valid @RequestBody ChangePasswordDTO dto, Authentication authentication) {
+        appUserService.changeOwnPassword(dto, appUserService.getCurrentUser(authentication));
+    }
+
     // Admin: list all accounts
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
     public List<AppUser> getAllUsers() {
         return appUserService.getAllUsers();
+    }
+
+    // Admin: set a temporary password for another account (e.g. they forgot it)
+    @PutMapping("/{id}/password")
+    @PreAuthorize("hasRole('ADMIN')")
+    public void resetPassword(@PathVariable Long id, @Valid @RequestBody ResetPasswordDTO dto) {
+        appUserService.resetPassword(id, dto.getNewPassword());
     }
 
     // Admin: change an account's role (ADMIN, PARENT, SUPPORTER)
