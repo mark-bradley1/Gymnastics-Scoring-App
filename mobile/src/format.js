@@ -13,6 +13,23 @@ export function formatMeetDate(iso) {
   return `${DAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
 }
 
+// Fixes date typing on blur: "20261205" (or "2026-12-05", "2026/12/05") becomes "2026-12-05".
+// Input that isn't a real date is returned unchanged so the form can show its own error.
+export function normalizeIsoDateInput(text) {
+  const value = (text || '').trim();
+  const digits = value.replace(/[-/.\s]/g, '');
+  if (!/^\d{8}$/.test(digits)) return value;
+
+  const year = Number(digits.slice(0, 4));
+  const month = Number(digits.slice(4, 6));
+  const day = Number(digits.slice(6, 8));
+  const check = new Date(year, month - 1, day);
+  const isRealDate = check.getFullYear() === year && check.getMonth() === month - 1 && check.getDate() === day;
+  if (!isRealDate) return value;
+
+  return `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6, 8)}`;
+}
+
 // Today's date as "YYYY-MM-DD" in the phone's time zone
 export function todayIso() {
   const t = new Date();

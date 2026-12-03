@@ -4,6 +4,7 @@ import { api } from '../api';
 import { showConfirm } from '../confirm';
 import { useAuth } from '../AuthContext';
 import { Btn, ErrorText, Field } from '../components';
+import { normalizeIsoDateInput } from '../format';
 import { can } from '../permissions';
 import { styles } from '../styles';
 
@@ -94,7 +95,14 @@ export default function MeetFormScreen({ route, navigation }) {
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
       <Field label="Meet name" value={name} onChangeText={setName} />
-      <Field label="Date (YYYY-MM-DD)" value={date} onChangeText={setDate} placeholder="2026-12-31" />
+      <Field
+        label="Date"
+        value={date}
+        onChangeText={setDate}
+        onBlur={() => setDate(normalizeIsoDateInput(date))}
+        placeholder="2026-12-31 or 20261231"
+        keyboardType="number-pad"
+      />
       <Field
         label="Location (optional)"
         value={location}
