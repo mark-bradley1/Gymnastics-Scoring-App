@@ -1,0 +1,4 @@
+# Caddy gets and renews a free HTTPS certificate for this name automatically.
+gymscores-markbradley.duckdns.org {
+	reverse_proxy app:8080
+}
