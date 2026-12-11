@@ -1,4 +1,11 @@
-# Caddy gets and renews a free HTTPS certificate for this name automatically.
+# The API. Caddy gets and renews a free HTTPS certificate for this name automatically.
 gymscores-markbradley.duckdns.org {
 	reverse_proxy app:8080
+}
+
+# The web version of the app, which you add to your iPhone home screen from Safari.
+gymscores-app-markbradley.duckdns.org {
+	root * /srv/web
+	try_files {path} /index.html
+	file_server
 }

@@ -2,5 +2,7 @@
 .idea
 .vscode
 target/
-mobile/
-*.log
+**/*.log
+**/node_modules
+**/dist
+**/.expo

@@ -30,13 +30,18 @@ services:
       DB_URL: jdbc:mysql://mysql:3306/gymnastics-score
       DB_USERNAME: gymapp
       DB_PASSWORD: ${MYSQL_PASSWORD}
-      CORS_ALLOWED_ORIGINS: https://gymscores-markbradley.duckdns.org
+      CORS_ALLOWED_ORIGINS: https://gymscores-app-markbradley.duckdns.org
       ALLOW_MEET_DELETE_WITH_SCORES: "false"
       ADMIN_EMAIL: ${ADMIN_EMAIL}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
 
   caddy:
-    build: ./caddy
+    build:
+      context: .
+      dockerfile: caddy/Dockerfile
+      args:
+        # Baked into the web app at build time so it knows where the API is.
+        EXPO_PUBLIC_API_URL: https://gymscores-markbradley.duckdns.org
     restart: unless-stopped
     depends_on:
       - app
@@ -50,7 +55,7 @@ services:
     image: lscr.io/linuxserver/duckdns:latest
     restart: unless-stopped
     environment:
-      SUBDOMAINS: gymscores-markbradley
+      SUBDOMAINS: gymscores-markbradley,gymscores-app-markbradley
       TOKEN: ${DUCKDNS_TOKEN}
       UPDATE_IP: ipv4
       LOG_FILE: "false"
