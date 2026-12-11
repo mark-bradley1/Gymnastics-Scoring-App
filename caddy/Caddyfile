@@ -4,7 +4,7 @@ gymscores-markbradley.duckdns.org {
 }
 
 # The web version of the app, which you add to your iPhone home screen from Safari.
-gymscores-app-markbradley.duckdns.org {
+gymscores-app.duckdns.org {
 	root * /srv/web
 	try_files {path} /index.html
 	file_server
