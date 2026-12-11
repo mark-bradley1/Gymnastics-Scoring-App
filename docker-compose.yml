@@ -1,18 +1,21 @@
 # Secrets are not stored here. Set these in Portainer under the stack's environment variables:
 #   MYSQL_ROOT_PASSWORD, MYSQL_PASSWORD, ADMIN_EMAIL, ADMIN_PASSWORD, DUCKDNS_TOKEN
 services:
+  # MariaDB is used instead of MySQL because the MySQL 8.4 image needs a newer CPU
+  # than this server supports. The app connects to it the same way.
   mysql:
-    image: mysql:8.4
+    image: mariadb:10.11
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
-      MYSQL_DATABASE: gymnastics-score
-      MYSQL_USER: gymapp
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MARIADB_DATABASE: gymnastics-score
+      MARIADB_USER: gymapp
+      MARIADB_PASSWORD: ${MYSQL_PASSWORD}
     volumes:
       - mysql-data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "--silent"]
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 60s
       interval: 10s
       timeout: 5s
       retries: 10
