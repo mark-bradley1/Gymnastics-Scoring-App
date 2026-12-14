@@ -3,8 +3,8 @@ import { ScrollView, Text } from 'react-native';
 import { api } from '../api';
 import { showConfirm } from '../confirm';
 import { useAuth } from '../AuthContext';
+import DateField from '../DateField';
 import { Btn, ErrorText, Field } from '../components';
-import { normalizeIsoDateInput } from '../format';
 import { can } from '../permissions';
 import { styles } from '../styles';
 
@@ -18,7 +18,6 @@ export default function MeetFormScreen({ route, navigation }) {
 
   const [name, setName] = useState('');
   const [date, setDate] = useState('');
-  const [endDate, setEndDate] = useState('');
   const [location, setLocation] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -34,7 +33,6 @@ export default function MeetFormScreen({ route, navigation }) {
         const meet = await api.getMeet(meetId);
         setName(meet.name);
         setDate(meet.date);
-        setEndDate(meet.endDate || '');
         setLocation(meet.location || '');
       } catch (e) {
         setError(e.message);
@@ -45,13 +43,11 @@ export default function MeetFormScreen({ route, navigation }) {
   const save = async () => {
     setError('');
     if (!name.trim()) return setError('Meet name is required');
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return setError('Date must look like 2026-12-31');
-    if (endDate && !/^\d{4}-\d{2}-\d{2}$/.test(endDate)) return setError('End date must look like 2026-12-31');
-    if (endDate && endDate < date) return setError('The end date can\'t be before the start date');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return setError('Choose the meet date');
 
     setBusy(true);
     try {
-      const dto = { name: name.trim(), date, endDate: endDate || null, location: location.trim() };
+      const dto = { name: name.trim(), date, location: location.trim() };
       if (isEdit) {
         await api.updateMeet(meetId, dto);
       } else {
@@ -99,22 +95,7 @@ export default function MeetFormScreen({ route, navigation }) {
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
       <Field label="Meet name" value={name} onChangeText={setName} />
-      <Field
-        label="Start date"
-        value={date}
-        onChangeText={setDate}
-        onBlur={() => setDate(normalizeIsoDateInput(date))}
-        placeholder="2026-12-31 or 20261231"
-        keyboardType="number-pad"
-      />
-      <Field
-        label="End date (optional, for multi-day meets)"
-        value={endDate}
-        onChangeText={setEndDate}
-        onBlur={() => setEndDate(normalizeIsoDateInput(endDate))}
-        placeholder="Leave empty for a single day"
-        keyboardType="number-pad"
-      />
+      <DateField label="Date" value={date} onChange={setDate} />
       <Field
         label="Location (optional)"
         value={location}
