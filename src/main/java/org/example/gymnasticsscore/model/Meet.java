@@ -13,9 +13,6 @@ public class Meet {
     private String name;
     private LocalDate date;
 
-    // Optional last day of a multi-day meet. Null means the meet is a single day.
-    private LocalDate endDate;
-
     // Optional venue or address. The app links it to Apple Maps and Google Maps.
     private String location;
 
@@ -41,14 +38,6 @@ public class Meet {
 
     public void setDate(LocalDate date) {
         this.date = date;
-    }
-
-    public LocalDate getEndDate() {
-        return endDate;
-    }
-
-    public void setEndDate(LocalDate endDate) {
-        this.endDate = endDate;
     }
 
     public String getLocation() {

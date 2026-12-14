@@ -14,9 +14,6 @@ public class MeetDTO {
     @NotNull(message = "Meet date is required")
     private LocalDate date;
 
-    // Optional. Last day of a multi-day meet. Leave empty for a single-day meet.
-    private LocalDate endDate;
-
     // Optional. Venue name or address.
     @Size(max = 200, message = "Location must be 200 characters or less")
     private String location;
@@ -35,14 +32,6 @@ public class MeetDTO {
 
     public void setDate(LocalDate date) {
         this.date = date;
-    }
-
-    public LocalDate getEndDate() {
-        return endDate;
-    }
-
-    public void setEndDate(LocalDate endDate) {
-        this.endDate = endDate;
     }
 
     public String getLocation() {
