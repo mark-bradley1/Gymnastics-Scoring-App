@@ -10,9 +10,11 @@ import org.example.gymnasticsscore.model.Gymnast;
 import org.example.gymnasticsscore.model.Role;
 import org.example.gymnasticsscore.repository.AppUserRepository;
 import org.example.gymnasticsscore.repository.GymRepository;
+import org.example.gymnasticsscore.repository.GymnastFollowRepository;
 import org.example.gymnasticsscore.repository.GymnastRepository;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -22,13 +24,16 @@ public class GymnastService {
     private final GymnastRepository gymnastRepository;
     private final GymRepository gymRepository;
     private final AppUserRepository appUserRepository;
+    private final GymnastFollowRepository gymnastFollowRepository;
 
     public GymnastService(GymnastRepository gymnastRepository,
                           GymRepository gymRepository,
-                          AppUserRepository appUserRepository) {
+                          AppUserRepository appUserRepository,
+                          GymnastFollowRepository gymnastFollowRepository) {
         this.gymnastRepository = gymnastRepository;
         this.gymRepository = gymRepository;
         this.appUserRepository = appUserRepository;
+        this.gymnastFollowRepository = gymnastFollowRepository;
     }
 
     // The parent who creates a gymnast is linked to it. Other parents are linked with addParent.
@@ -77,10 +82,13 @@ public class GymnastService {
         return gymnastRepository.save(gymnast);
     }
 
+    @Transactional
     public void deleteGymnast(Long id, AppUser currentUser) {
         Gymnast gymnast = getGymnast(id);
         requireLinkedParentOrAdmin(gymnast, currentUser);
 
+        // Users' follows of this gymnast go too, so the delete doesn't fail
+        gymnastFollowRepository.deleteByGymnast_Id(id);
         gymnastRepository.delete(gymnast);
     }
 
