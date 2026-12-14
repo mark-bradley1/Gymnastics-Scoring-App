@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
-import { NavigationContainer } from '@react-navigation/native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
+import { NavigationContainer, useNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
+import { Ionicons } from '@expo/vector-icons';
 
 import { api, setCredentials } from './src/api';
 import { AuthContext } from './src/AuthContext';
@@ -23,6 +24,23 @@ import AccountsScreen from './src/screens/AccountsScreen';
 import ChangePasswordScreen from './src/screens/ChangePasswordScreen';
 
 const Stack = createNativeStackNavigator();
+
+// Button in the header of every signed-in screen that returns to the Home screen.
+function HomeButton() {
+  const navigation = useNavigation();
+  return (
+    <Pressable
+      onPress={() => navigation.navigate('Home')}
+      hitSlop={8}
+      accessibilityLabel="Go to Home"
+      style={{ paddingHorizontal: 8 }}
+    >
+      <Ionicons name="home-outline" size={22} color={colors.primary} />
+    </Pressable>
+  );
+}
+
+const signedInHeaderOptions = { ...headerOptions, headerRight: () => <HomeButton /> };
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -80,8 +98,8 @@ export default function App() {
       <NavigationContainer>
         <StatusBar style="dark" />
         {user ? (
-          <Stack.Navigator initialRouteName="Home" screenOptions={headerOptions}>
-            <Stack.Screen name="Home" component={HomeScreen} options={{ title: 'Home' }} />
+          <Stack.Navigator initialRouteName="Home" screenOptions={signedInHeaderOptions}>
+            <Stack.Screen name="Home" component={HomeScreen} options={{ title: 'Home', headerRight: () => null }} />
             <Stack.Screen name="Meets" component={MeetsScreen} />
             <Stack.Screen name="MeetForm" component={MeetFormScreen} />
             <Stack.Screen name="MeetDetail" component={MeetDetailScreen} options={{ title: 'Meet' }} />
