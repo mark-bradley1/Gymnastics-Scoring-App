@@ -6,6 +6,7 @@ import { api } from '../api';
 import { useAuth } from '../AuthContext';
 import { Btn, EmptyState, ErrorText } from '../components';
 import { formatMeetDates, greeting, gymShortLabel, isUpcoming, meetLastDay, todayLabel } from '../format';
+import { splitFollowed, useFollows } from '../follows';
 import { formatLevel } from '../options';
 import { can, isLinkedTo, ROLE_LABELS } from '../permissions';
 import { colors, styles } from '../styles';
@@ -15,6 +16,7 @@ export default function HomeScreen({ navigation }) {
   const { user, signOut } = useAuth();
   const [meets, setMeets] = useState([]);
   const [gymnasts, setGymnasts] = useState([]);
+  const { followedIds } = useFollows();
   const [gyms, setGyms] = useState([]);
   const [error, setError] = useState('');
 
@@ -37,7 +39,12 @@ export default function HomeScreen({ navigation }) {
   );
 
   const firstName = user ? user.firstName : 'there';
-  const myGymnasts = user ? gymnasts.filter((g) => isLinkedTo(g, user)) : [];
+  // Your gymnasts, with followed ones first
+  const { followed, others } = splitFollowed(
+    user ? gymnasts.filter((g) => isLinkedTo(g, user)) : [],
+    followedIds
+  );
+  const myGymnasts = [...followed, ...others];
   const upcoming = meets.filter((m) => isUpcoming(meetLastDay(m))).sort((a, b) => a.date.localeCompare(b.date));
   const nextMeets = upcoming.slice(0, 3);
 
@@ -47,7 +54,7 @@ export default function HomeScreen({ navigation }) {
   const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
   const summary = [plural(upcoming.length, 'upcoming meet')];
-  if (showGymnastSection) summary.push(`${plural(myGymnasts.length, 'gymnast')} you follow`);
+  if (showGymnastSection) summary.push(`${plural(myGymnasts.length, 'gymnast')} on your account`);
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.container}>

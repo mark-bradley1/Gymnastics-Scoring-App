@@ -1,10 +1,11 @@
 import { useCallback, useLayoutEffect, useState } from 'react';
-import { FlatList, Pressable, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { api } from '../api';
 import { useAuth } from '../AuthContext';
 import { EmptyState, ErrorText } from '../components';
 import { gymShortLabel } from '../format';
+import { FollowButton, FollowedDivider, FollowedHeading, splitFollowed, useFollows } from '../follows';
 import { formatLevel } from '../options';
 import { can, isLinkedTo } from '../permissions';
 import { styles } from '../styles';
@@ -14,6 +15,7 @@ export default function GymnastsScreen({ navigation }) {
   const canAdd = can.manageGymnasts(user);
   const [gymnasts, setGymnasts] = useState([]);
   const [error, setError] = useState('');
+  const { followedIds, toggleFollow } = useFollows();
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -43,31 +45,38 @@ export default function GymnastsScreen({ navigation }) {
     }, [load])
   );
 
+  const renderGymnast = (item) => {
+    const isMine = isLinkedTo(item, user);
+    return (
+      <Pressable
+        key={item.id}
+        style={styles.card}
+        onPress={() => navigation.navigate('GymnastDetail', { gymnastId: item.id })}
+      >
+        <View style={styles.row}>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Text style={styles.bold}>{item.name}</Text>
+            {isMine ? <Text style={[styles.badgeOkText, { marginLeft: 8 }]}>Mine</Text> : null}
+          </View>
+          <FollowButton following={followedIds.includes(item.id)} onPress={() => toggleFollow(item.id)} />
+        </View>
+        <Text style={styles.muted}>
+          {formatLevel(item.level)} · {item.gender} · {gymShortLabel(item.gym)}
+        </Text>
+        <Text style={styles.muted}>
+          Parents: {(item.parents || []).map((parent) => parent.displayName).join(', ') || 'None'}
+        </Text>
+      </Pressable>
+    );
+  };
+
+  const { followed, others } = splitFollowed(gymnasts, followedIds);
+
   return (
-    <FlatList
-      style={styles.screen}
-      contentContainerStyle={styles.container}
-      data={gymnasts}
-      keyExtractor={(item) => String(item.id)}
-      ListHeaderComponent={<ErrorText>{error}</ErrorText>}
-      renderItem={({ item }) => {
-        const isMine = isLinkedTo(item, user);
-        return (
-          <Pressable style={styles.card} onPress={() => navigation.navigate('GymnastDetail', { gymnastId: item.id })}>
-            <View style={styles.row}>
-              <Text style={styles.bold}>{item.name}</Text>
-              {isMine ? <Text style={styles.badgeOkText}>Mine</Text> : null}
-            </View>
-            <Text style={styles.muted}>
-              {formatLevel(item.level)} · {item.gender} · {gymShortLabel(item.gym)}
-            </Text>
-            <Text style={styles.muted}>
-              Parents: {(item.parents || []).map((parent) => parent.displayName).join(', ') || 'None'}
-            </Text>
-          </Pressable>
-        );
-      }}
-      ListEmptyComponent={
+    <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
+      <ErrorText>{error}</ErrorText>
+
+      {gymnasts.length === 0 ? (
         <EmptyState
           icon="people-outline"
           title="No gymnasts yet"
@@ -75,7 +84,12 @@ export default function GymnastsScreen({ navigation }) {
           actionTitle={canAdd ? 'Add a gymnast' : undefined}
           onAction={canAdd ? () => navigation.navigate('GymnastForm') : undefined}
         />
-      }
-    />
+      ) : null}
+
+      <FollowedHeading show={followed.length > 0} />
+      {followed.map(renderGymnast)}
+      <FollowedDivider show={followed.length > 0 && others.length > 0} />
+      {others.map(renderGymnast)}
+    </ScrollView>
   );
 }

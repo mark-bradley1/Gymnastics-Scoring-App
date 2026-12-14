@@ -73,6 +73,11 @@ export const api = {
   removeGymnastParent: (id, parentId) => request('DELETE', `/gymnasts/${id}/parents/${parentId}`),
   getGymnastScores: (gymnastId) => request('GET', `/scores/gymnast/${gymnastId}`),
 
+  // Follows: gymnasts the signed-in user follows
+  getFollowedGymnastIds: () => request('GET', '/follows'),
+  followGymnast: (gymnastId) => request('PUT', `/follows/${gymnastId}`),
+  unfollowGymnast: (gymnastId) => request('DELETE', `/follows/${gymnastId}`),
+
   // Meets
   getMeets: () => request('GET', '/meets'),
   getMeet: (id) => request('GET', `/meets/${id}`),

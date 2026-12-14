@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { showConfirm } from '../confirm';
 import { useFocusEffect } from '@react-navigation/native';
 import { api } from '../api';
 import { Btn, Chip, ErrorText, Field } from '../components';
 import { EVENT_LABELS, eventsForGender, formatScore } from '../events';
-import { styles } from '../styles';
+import { FollowButton, FollowedDivider, FollowedHeading, splitFollowed, useFollows } from '../follows';
+import { gymShortLabel } from '../format';
+import { formatLevel } from '../options';
+import { colors, styles } from '../styles';
 
 export default function EnterScoreScreen({ route, navigation }) {
   const { meetId, meetName } = route.params;
@@ -17,6 +20,7 @@ export default function EnterScoreScreen({ route, navigation }) {
   const [editingId, setEditingId] = useState(null);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const { followedIds, toggleFollow } = useFollows();
 
   useLayoutEffect(() => {
     navigation.setOptions({ title: `Scores · ${meetName}` });
@@ -133,6 +137,28 @@ export default function EnterScoreScreen({ route, navigation }) {
   const scoredEvents = new Set(scores.map((score) => score.event));
   const eventOptions = selected ? eventsForGender(selected.gender) : [];
 
+  // One row per gymnast in the meet: name, level, and gym. Followed gymnasts are listed first.
+  const { followed, others } = splitFollowed(entries, followedIds, (entry) => entry.gymnast);
+  const renderEntry = (entry) => {
+    const gymnast = entry.gymnast;
+    const chosen = gymnastId === gymnast.id;
+    return (
+      <Pressable
+        key={entry.id}
+        onPress={() => setGymnastId(gymnast.id)}
+        style={[styles.card, chosen ? { borderWidth: 2, borderColor: colors.primary } : null]}
+      >
+        <View style={styles.row}>
+          <Text style={styles.bold}>{gymnast.name}</Text>
+          <FollowButton following={followedIds.includes(gymnast.id)} onPress={() => toggleFollow(gymnast.id)} />
+        </View>
+        <Text style={styles.muted}>
+          {formatLevel(gymnast.level)} · {gymShortLabel(gymnast.gym)}
+        </Text>
+      </Pressable>
+    );
+  };
+
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
       {entries.length === 0 ? (
@@ -140,16 +166,10 @@ export default function EnterScoreScreen({ route, navigation }) {
       ) : null}
 
       <Text style={styles.sectionTitle}>Gymnast</Text>
-      <View style={styles.chipRow}>
-        {entries.map((entry) => (
-          <Chip
-            key={entry.id}
-            label={entry.gymnast.name}
-            selected={gymnastId === entry.gymnast.id}
-            onPress={() => setGymnastId(entry.gymnast.id)}
-          />
-        ))}
-      </View>
+      <FollowedHeading show={followed.length > 0} />
+      {followed.map(renderEntry)}
+      <FollowedDivider show={followed.length > 0 && others.length > 0} />
+      {others.map(renderEntry)}
 
       {selected ? (
         <View>

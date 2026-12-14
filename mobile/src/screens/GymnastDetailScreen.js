@@ -7,6 +7,7 @@ import { showConfirm } from '../confirm';
 import { Btn, ErrorText, Field } from '../components';
 import { EVENT_LABELS, formatScore } from '../events';
 import { formatMeetDates, gymFullLabel } from '../format';
+import { useFollows } from '../follows';
 import { formatLevel } from '../options';
 import { can, isLinkedTo } from '../permissions';
 import { styles } from '../styles';
@@ -18,6 +19,8 @@ export default function GymnastDetailScreen({ route, navigation }) {
   const [scores, setScores] = useState([]);
   const [error, setError] = useState('');
   const [parentEmail, setParentEmail] = useState('');
+  const { followedIds, toggleFollow } = useFollows();
+  const following = followedIds.includes(gymnastId);
 
   const load = useCallback(async () => {
     try {
@@ -151,6 +154,15 @@ export default function GymnastDetailScreen({ route, navigation }) {
             <Btn variant="danger" title="Delete gymnast" onPress={confirmDelete} />
           ) : null}
         </View>
+      ) : null}
+
+      {gymnast ? (
+        <Btn
+          variant="secondary"
+          title={following ? 'Following' : 'Follow'}
+          icon={following ? 'star' : 'star-outline'}
+          onPress={() => toggleFollow(gymnastId)}
+        />
       ) : null}
 
       <ErrorText>{error}</ErrorText>

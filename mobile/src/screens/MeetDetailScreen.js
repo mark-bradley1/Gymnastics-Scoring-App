@@ -8,6 +8,7 @@ import { useAuth } from '../AuthContext';
 import { can } from '../permissions';
 import { Btn, ErrorText } from '../components';
 import { formatMeetDates } from '../format';
+import { FollowedDivider, FollowedHeading, splitFollowed, useFollows } from '../follows';
 import { formatLevel } from '../options';
 import { styles } from '../styles';
 
@@ -21,6 +22,7 @@ export default function MeetDetailScreen({ route, navigation }) {
   const [gymnasts, setGymnasts] = useState([]);
   const [showAdd, setShowAdd] = useState(false);
   const [error, setError] = useState('');
+  const { followedIds } = useFollows();
 
   const meetName = meet ? meet.name : route.params.meetName || 'Meet';
 
@@ -61,6 +63,31 @@ export default function MeetDetailScreen({ route, navigation }) {
 
   const enteredIds = new Set(entries.map((entry) => entry.gymnast.id));
   const available = gymnasts.filter((g) => !enteredIds.has(g.id));
+
+  // Followed gymnasts are listed first in both lists
+  const entrySplit = splitFollowed(entries, followedIds, (entry) => entry.gymnast);
+  const availableSplit = splitFollowed(available, followedIds);
+  const renderEntry = (entry) => (
+    <View key={entry.id} style={styles.card}>
+      <Text style={styles.bold}>{entry.gymnast.name}</Text>
+      <Text style={styles.muted}>
+        Group: {formatLevel(entry.gymnast.level)} · {entry.gymnast.gender}
+      </Text>
+      {canManageEntries ? (
+        <Text style={{ color: '#dc2626', marginTop: 6 }} onPress={() => removeEntry(entry)}>
+          Remove from meet
+        </Text>
+      ) : null}
+    </View>
+  );
+  const renderAvailable = (g) => (
+    <Btn
+      key={g.id}
+      variant="secondary"
+      title={`${g.name} (${formatLevel(g.level)})`}
+      onPress={() => addGymnast(g.id)}
+    />
+  );
 
   const addGymnast = async (gymnastId) => {
     try {
@@ -120,31 +147,18 @@ export default function MeetDetailScreen({ route, navigation }) {
         <View>
           <Text style={styles.muted}>Tap a gymnast to add them to this meet</Text>
           {available.length === 0 ? <Text style={styles.muted}>Everyone is already entered.</Text> : null}
-          {available.map((g) => (
-            <Btn
-              key={g.id}
-              variant="secondary"
-              title={`${g.name} (${formatLevel(g.level)})`}
-              onPress={() => addGymnast(g.id)}
-            />
-          ))}
+          <FollowedHeading show={availableSplit.followed.length > 0} />
+          {availableSplit.followed.map(renderAvailable)}
+          <FollowedDivider show={availableSplit.followed.length > 0 && availableSplit.others.length > 0} />
+          {availableSplit.others.map(renderAvailable)}
         </View>
       ) : null}
 
       {entries.length === 0 ? <Text style={styles.muted}>No gymnasts entered yet.</Text> : null}
-      {entries.map((entry) => (
-        <View key={entry.id} style={styles.card}>
-          <Text style={styles.bold}>{entry.gymnast.name}</Text>
-          <Text style={styles.muted}>
-            Group: {formatLevel(entry.gymnast.level)} · {entry.gymnast.gender}
-          </Text>
-          {canManageEntries ? (
-            <Text style={{ color: '#dc2626', marginTop: 6 }} onPress={() => removeEntry(entry)}>
-              Remove from meet
-            </Text>
-          ) : null}
-        </View>
-      ))}
+      <FollowedHeading show={entrySplit.followed.length > 0} />
+      {entrySplit.followed.map(renderEntry)}
+      <FollowedDivider show={entrySplit.followed.length > 0 && entrySplit.others.length > 0} />
+      {entrySplit.others.map(renderEntry)}
     </ScrollView>
   );
 }
