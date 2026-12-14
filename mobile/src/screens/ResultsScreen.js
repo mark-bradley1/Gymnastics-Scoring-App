@@ -5,6 +5,7 @@ import { api } from '../api';
 import { useAuth } from '../AuthContext';
 import { Btn, ErrorText, Field } from '../components';
 import { EVENT_LABELS, eventsForGender, formatScore } from '../events';
+import { ordinal } from '../format';
 import { formatLevel } from '../options';
 import { can } from '../permissions';
 import { colors, styles } from '../styles';
@@ -134,7 +135,7 @@ export default function ResultsScreen({ route }) {
             >
               <View style={styles.row}>
                 <Text style={styles.bold}>
-                  {g.allAroundRank != null ? `${g.allAroundRank}. ` : '- '}
+                  {g.allAroundRank != null ? `${ordinal(g.allAroundRank)} ` : '- '}
                   {g.gymnastName}
                   {g.enteredAllAroundPlace != null ? ' (entered)' : ''}
                 </Text>
@@ -156,7 +157,7 @@ export default function ResultsScreen({ route }) {
                     <Text style={styles.text}>{EVENT_LABELS[event] || event}</Text>
                     <Text style={styles.text}>
                       {score != null ? formatScore(score) : '-'}
-                      {place != null ? `  (#${place}${entered ? ', entered' : ''})` : ''}
+                      {place != null ? `  (${ordinal(place)}${entered ? ', entered' : ''})` : ''}
                     </Text>
                   </View>
                 );
