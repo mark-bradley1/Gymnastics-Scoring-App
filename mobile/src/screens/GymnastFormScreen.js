@@ -3,7 +3,8 @@ import { ScrollView, Text } from 'react-native';
 import { api } from '../api';
 import { useAuth } from '../AuthContext';
 import { Btn, ErrorText, Field, Select } from '../components';
-import { ageFromIsoDate, gymFullLabel, normalizeIsoDateInput, todayIso } from '../format';
+import DateField from '../DateField';
+import { ageFromIsoDate, gymFullLabel, todayIso } from '../format';
 import { GENDER_OPTIONS, LEVEL_OPTIONS } from '../options';
 import { can, isLinkedTo } from '../permissions';
 import { styles } from '../styles';
@@ -105,15 +106,7 @@ export default function GymnastFormScreen({ route, navigation }) {
 
       <Field label="First name" value={firstName} onChangeText={setFirstName} autoCapitalize="words" editable={canEdit} />
       <Field label="Last name" value={lastName} onChangeText={setLastName} autoCapitalize="words" editable={canEdit} />
-      <Field
-        label="Birth date"
-        value={birthDate}
-        onChangeText={setBirthDate}
-        onBlur={() => setBirthDate(normalizeIsoDateInput(birthDate))}
-        placeholder="2016-03-14 or 20160314"
-        keyboardType="number-pad"
-        editable={canEdit}
-      />
+      <DateField label="Birth date" value={birthDate} onChange={setBirthDate} disabled={!canEdit} />
       {ageFromIsoDate(birthDate) !== null ? (
         <Text style={styles.muted}>Age today: {ageFromIsoDate(birthDate)}</Text>
       ) : null}

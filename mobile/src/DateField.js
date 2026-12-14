@@ -27,14 +27,20 @@ const webInputStyle = {
 
 // Calendar date picker. On iPhone and Android it opens the phone's calendar.
 // On the web it uses the browser's own date picker. The value is "YYYY-MM-DD" or empty.
-export default function DateField({ label, value, onChange }) {
+export default function DateField({ label, value, onChange, disabled = false }) {
   const [open, setOpen] = useState(false);
 
   if (Platform.OS === 'web') {
     return (
       <View>
         {label ? <Text style={styles.label}>{label}</Text> : null}
-        <input type="date" value={value || ''} onChange={(event) => onChange(event.target.value)} style={webInputStyle} />
+        <input
+          type="date"
+          value={value || ''}
+          disabled={disabled}
+          onChange={(event) => onChange(event.target.value)}
+          style={webInputStyle}
+        />
       </View>
     );
   }
@@ -48,7 +54,11 @@ export default function DateField({ label, value, onChange }) {
   return (
     <View>
       {label ? <Text style={styles.label}>{label}</Text> : null}
-      <Pressable onPress={() => setOpen(!open)} style={[styles.input, { justifyContent: 'center' }]}>
+      <Pressable
+        onPress={() => setOpen(!open)}
+        disabled={disabled}
+        style={[styles.input, { justifyContent: 'center' }]}
+      >
         <Text style={{ fontSize: 16, color: value ? colors.text : colors.placeholder }}>
           {value ? formatMeetDate(value) : 'Choose a date'}
         </Text>
