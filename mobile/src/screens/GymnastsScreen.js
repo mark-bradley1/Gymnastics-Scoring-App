@@ -79,6 +79,14 @@ export default function GymnastsScreen({ navigation }) {
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
       <ErrorText>{error}</ErrorText>
+      <Text style={styles.muted}>
+        {canAdd
+          ? 'View gymnasts and follow the ones you care about, or add a new gymnast.'
+          : 'View gymnasts and follow the ones you care about.'}
+      </Text>
+      <Text style={[styles.muted, { marginBottom: 10 }]}>
+        {gymnasts.length} {gymnasts.length === 1 ? 'gymnast' : 'gymnasts'}
+      </Text>
 
       {gymnasts.length === 0 ? (
         <EmptyState

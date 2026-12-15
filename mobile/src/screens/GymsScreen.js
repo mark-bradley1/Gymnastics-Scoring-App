@@ -44,7 +44,10 @@ export default function GymsScreen({ navigation }) {
       ListHeaderComponent={
         <>
           <ErrorText>{error}</ErrorText>
-          <Text style={[styles.muted, { marginBottom: 10 }]}>{intro}</Text>
+          <Text style={styles.muted}>{intro}</Text>
+          <Text style={[styles.muted, { marginBottom: 10 }]}>
+            {gyms.length} {gyms.length === 1 ? 'gym' : 'gyms'}
+          </Text>
           {canCreate ? (
             <Btn title="Add gym" icon="add-circle-outline" onPress={() => navigation.navigate('GymForm')} />
           ) : null}

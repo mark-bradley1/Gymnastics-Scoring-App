@@ -53,7 +53,10 @@ export default function MeetsScreen({ navigation }) {
       ListHeaderComponent={
         <>
           <ErrorText>{error}</ErrorText>
-          <Text style={[styles.muted, { marginBottom: 10 }]}>{intro}</Text>
+          <Text style={styles.muted}>{intro}</Text>
+          <Text style={[styles.muted, { marginBottom: 10 }]}>
+            {upcomingMeets.length} upcoming · {pastMeets.length} past
+          </Text>
           {canCreate ? (
             <Btn title="Create meet" icon="add-circle-outline" onPress={() => navigation.navigate('MeetForm')} />
           ) : null}
