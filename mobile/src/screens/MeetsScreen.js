@@ -42,8 +42,14 @@ export default function MeetsScreen({ navigation }) {
     }, [load])
   );
 
-  // Soonest meets first
-  const sorted = [...meets].sort((a, b) => a.date.localeCompare(b.date));
+  // Upcoming meets first (soonest first), then a line, then past meets (most recent first)
+  const upcomingMeets = meets
+    .filter((m) => isUpcoming(meetLastDay(m)))
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const pastMeets = meets
+    .filter((m) => !isUpcoming(meetLastDay(m)))
+    .sort((a, b) => b.date.localeCompare(a.date));
+  const sorted = [...upcomingMeets, ...pastMeets];
 
   return (
     <FlatList
@@ -52,26 +58,31 @@ export default function MeetsScreen({ navigation }) {
       data={sorted}
       keyExtractor={(item) => String(item.id)}
       ListHeaderComponent={<ErrorText>{error}</ErrorText>}
-      renderItem={({ item }) => {
+      renderItem={({ item, index }) => {
         const upcoming = isUpcoming(meetLastDay(item));
+        // Line between the upcoming meets and the past meets
+        const showLine = index === upcomingMeets.length && upcomingMeets.length > 0 && pastMeets.length > 0;
         return (
-          <Pressable
-            style={({ pressed }) => [styles.card, { opacity: pressed ? 0.9 : 1 }]}
-            onPress={() => navigation.navigate('MeetDetail', { meetId: item.id, meetName: item.name })}
-          >
-            <View style={styles.row}>
-              <View style={{ flex: 1, paddingRight: 8 }}>
-                <Text style={styles.bold}>{item.name}</Text>
-                <Text style={styles.muted}>{formatMeetDates(item)}</Text>
-                {item.location ? <Text style={styles.muted}>{item.location}</Text> : null}
+          <>
+            {showLine ? <View style={styles.divider} /> : null}
+            <Pressable
+              style={({ pressed }) => [styles.card, { opacity: pressed ? 0.9 : 1 }]}
+              onPress={() => navigation.navigate('MeetDetail', { meetId: item.id, meetName: item.name })}
+            >
+              <View style={styles.row}>
+                <View style={{ flex: 1, paddingRight: 8 }}>
+                  <Text style={styles.bold}>{item.name}</Text>
+                  <Text style={styles.muted}>{formatMeetDates(item)}</Text>
+                  {item.location ? <Text style={styles.muted}>{item.location}</Text> : null}
+                </View>
+                <View style={[styles.pill, !upcoming && { backgroundColor: colors.chip }]}>
+                  <Text style={[styles.pillText, !upcoming && { color: colors.muted }]}>
+                    {upcoming ? 'Upcoming' : 'Past'}
+                  </Text>
+                </View>
               </View>
-              <View style={[styles.pill, !upcoming && { backgroundColor: colors.chip }]}>
-                <Text style={[styles.pillText, !upcoming && { color: colors.muted }]}>
-                  {upcoming ? 'Upcoming' : 'Past'}
-                </Text>
-              </View>
-            </View>
-          </Pressable>
+            </Pressable>
+          </>
         );
       }}
       ListEmptyComponent={
