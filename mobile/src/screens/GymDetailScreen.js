@@ -6,14 +6,13 @@ import { useAuth } from '../AuthContext';
 import { Btn, ErrorText } from '../components';
 import { FollowButton, FollowedDivider, FollowedHeading, splitFollowed, useFollows } from '../follows';
 import { formatLevel } from '../options';
-import { can } from '../permissions';
+import { canEditGym } from '../permissions';
 import { styles } from '../styles';
 
 // One gym and the gymnasts in it. Admins can edit the gym from here.
 export default function GymDetailScreen({ route, navigation }) {
   const gymId = route.params.gymId;
   const { user } = useAuth();
-  const canManage = can.manageGyms(user);
   const [gym, setGym] = useState(null);
   const [gymnasts, setGymnasts] = useState([]);
   const [error, setError] = useState('');
@@ -70,7 +69,7 @@ export default function GymDetailScreen({ route, navigation }) {
             {gym.abbreviation ? <Text style={styles.muted}>{gym.abbreviation}</Text> : null}
           </View>
 
-          {canManage ? (
+          {canEditGym(gym, user) ? (
             <Btn variant="secondary" title="Edit gym" icon="create-outline" onPress={() => navigation.navigate('GymForm', { gymId })} />
           ) : null}
 

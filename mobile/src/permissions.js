@@ -39,6 +39,11 @@ export const isLinkedTo = (gymnast, user) =>
 const isAdmin = (user) => user?.role === 'ADMIN';
 const isParentOrAdmin = (user) => user?.role === 'ADMIN' || user?.role === 'PARENT';
 
+// A parent can change a meet or gym they created. Admins can change any of them.
+const wasCreatedBy = (item, user) => Boolean(item && user) && item.createdById === user.id;
+export const canEditMeet = (meet, user) => isAdmin(user) || (isParentOrAdmin(user) && wasCreatedBy(meet, user));
+export const canEditGym = (gym, user) => isAdmin(user) || (isParentOrAdmin(user) && wasCreatedBy(gym, user));
+
 export const can = {
   isAdmin,
   // Parents and admins can create meets and gyms. Only admins change or delete them.

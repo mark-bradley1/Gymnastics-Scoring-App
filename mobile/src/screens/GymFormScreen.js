@@ -4,22 +4,25 @@ import { api } from '../api';
 import { useAuth } from '../AuthContext';
 import { showConfirm } from '../confirm';
 import { Btn, ErrorText, Field } from '../components';
-import { can } from '../permissions';
+import { can, canEditGym } from '../permissions';
 import { styles } from '../styles';
 
 // Used for adding a gym (no gymId in params) and editing one (gymId in params).
-// Only admins can add, change, or delete gyms.
+// Parents and admins can add a gym. A parent can change the gyms they added; admins can change any.
+// Only admins delete gyms.
 export default function GymFormScreen({ route, navigation }) {
   const gymId = route.params?.gymId;
   const isEdit = gymId != null;
   const { user } = useAuth();
-  // Parents and admins can add a gym. Only admins can change or delete one.
-  const canUse = isEdit ? can.manageGyms(user) : can.createGyms(user);
 
   const [name, setName] = useState('');
   const [abbreviation, setAbbreviation] = useState('');
+  const [existing, setExisting] = useState(null); // the gym being edited, once loaded
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+
+  // Changing a gym depends on who added it, so wait until it has loaded
+  const canUse = isEdit ? existing !== null && canEditGym(existing, user) : can.createGyms(user);
 
   useLayoutEffect(() => {
     navigation.setOptions({ title: isEdit ? 'Edit gym' : 'New gym' });
@@ -31,6 +34,7 @@ export default function GymFormScreen({ route, navigation }) {
       try {
         const gym = (await api.getGyms()).find((g) => g.id === gymId);
         if (gym) {
+          setExisting(gym);
           setName(gym.name);
           setAbbreviation(gym.abbreviation || '');
         } else {
@@ -80,11 +84,18 @@ export default function GymFormScreen({ route, navigation }) {
     ]);
   };
 
+  // Still loading an existing gym: show nothing rather than a "not allowed" message
+  if (isEdit && existing === null && !error) {
+    return <ScrollView style={styles.screen} contentContainerStyle={styles.container} />;
+  }
+
   if (!canUse) {
     return (
       <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
         <Text style={styles.muted}>
-          {isEdit ? 'Only admins can change gyms.' : 'Only parents and admins can add gyms.'}
+          {isEdit
+            ? 'Only the parent who added this gym, or an admin, can change it.'
+            : 'Only parents and admins can add gyms.'}
         </Text>
       </ScrollView>
     );

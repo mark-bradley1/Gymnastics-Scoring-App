@@ -6,7 +6,7 @@ import { showConfirm } from '../confirm';
 import { openInMaps, showAppleMaps } from '../maps';
 import { useAuth } from '../AuthContext';
 import { HeaderRight } from '../HomeButton';
-import { can } from '../permissions';
+import { can, canEditMeet } from '../permissions';
 import { Btn, ErrorText } from '../components';
 import { formatMeetDates } from '../format';
 import { FollowedDivider, FollowedHeading, splitFollowed, useFollows } from '../follows';
@@ -16,13 +16,14 @@ import { styles } from '../styles';
 export default function MeetDetailScreen({ route, navigation }) {
   const { meetId } = route.params;
   const { user } = useAuth();
-  const canManageMeet = can.manageMeets(user);
   const canManageEntries = can.manageMeetEntries(user);
   const [meet, setMeet] = useState(null);
   const [entries, setEntries] = useState([]);
   const [gymnasts, setGymnasts] = useState([]);
   const [showAdd, setShowAdd] = useState(false);
   const [error, setError] = useState('');
+  // Parents can change the meets they created; admins can change any
+  const canManageMeet = meet ? canEditMeet(meet, user) : false;
   const { followedIds } = useFollows();
 
   const meetName = meet ? meet.name : route.params.meetName || 'Meet';

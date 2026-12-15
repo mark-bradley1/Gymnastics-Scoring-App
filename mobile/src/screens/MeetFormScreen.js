@@ -5,23 +5,26 @@ import { showConfirm } from '../confirm';
 import { useAuth } from '../AuthContext';
 import DateField from '../DateField';
 import { Btn, ErrorText, Field } from '../components';
-import { can } from '../permissions';
+import { can, canEditMeet } from '../permissions';
 import { styles } from '../styles';
 
 // Used for both adding a meet (no meetId in params) and editing one (meetId in params).
-// Only admins can create, change, or delete meets.
+// Parents and admins can create a meet. A parent can change the meets they created; admins can change any.
+// Only admins delete meets.
 export default function MeetFormScreen({ route, navigation }) {
   const meetId = route.params?.meetId;
   const isEdit = meetId != null;
   const { user } = useAuth();
-  // Parents and admins can create a meet. Only admins can change or delete one.
-  const canUse = isEdit ? can.manageMeets(user) : can.createMeets(user);
 
   const [name, setName] = useState('');
   const [date, setDate] = useState('');
   const [location, setLocation] = useState('');
+  const [existing, setExisting] = useState(null); // the meet being edited, once loaded
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+
+  // Changing a meet depends on who created it, so wait until it has loaded
+  const canUse = isEdit ? existing !== null && canEditMeet(existing, user) : can.createMeets(user);
 
   useLayoutEffect(() => {
     navigation.setOptions({ title: isEdit ? 'Edit meet' : 'New meet' });
@@ -32,6 +35,7 @@ export default function MeetFormScreen({ route, navigation }) {
     (async () => {
       try {
         const meet = await api.getMeet(meetId);
+        setExisting(meet);
         setName(meet.name);
         setDate(meet.date);
         setLocation(meet.location || '');
@@ -84,11 +88,18 @@ export default function MeetFormScreen({ route, navigation }) {
     );
   };
 
+  // Still loading an existing meet: show nothing rather than a "not allowed" message
+  if (isEdit && existing === null && !error) {
+    return <ScrollView style={styles.screen} contentContainerStyle={styles.container} />;
+  }
+
   if (!canUse) {
     return (
       <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
         <Text style={styles.muted}>
-          {isEdit ? 'Only admins can change meets.' : 'Only parents and admins can create meets.'}
+          {isEdit
+            ? 'Only the parent who created this meet, or an admin, can change it.'
+            : 'Only parents and admins can create meets.'}
         </Text>
         {meetId ? <Text style={styles.muted}>{name}</Text> : null}
       </ScrollView>
