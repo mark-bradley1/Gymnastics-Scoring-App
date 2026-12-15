@@ -156,6 +156,54 @@ export function ErrorText({ children }) {
   return <Text style={styles.error}>{children}</Text>;
 }
 
+// Warm card at the top of a main page: an icon, a friendly sentence, and a few counts
+export function PageIntro({ icon, tint, background, message, stats = [] }) {
+  return (
+    <View style={[introStyles.card, { backgroundColor: background }]}>
+      <View style={introStyles.row}>
+        <View style={introStyles.icon}>
+          <Ionicons name={icon} size={22} color={tint} />
+        </View>
+        <Text style={introStyles.message}>{message}</Text>
+      </View>
+      {stats.length > 0 ? (
+        <View style={introStyles.statRow}>
+          {stats.map((stat) => (
+            <View key={stat} style={introStyles.stat}>
+              <Text style={[introStyles.statText, { color: tint }]}>{stat}</Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+const introStyles = StyleSheet.create({
+  card: { borderRadius: radius.lg, padding: 16, marginBottom: 14 },
+  row: { flexDirection: 'row', alignItems: 'flex-start' },
+  icon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+  },
+  message: { flex: 1, fontSize: 15, lineHeight: 22, color: colors.text },
+  statRow: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 12 },
+  stat: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.pill,
+    paddingVertical: 5,
+    paddingHorizontal: 12,
+    marginRight: 8,
+    marginTop: 4,
+  },
+  statText: { fontSize: 13, fontWeight: '700' },
+});
+
 // Friendly placeholder for lists with no items
 export function EmptyState({ icon = 'sparkles-outline', title, message, actionTitle, onAction }) {
   return (

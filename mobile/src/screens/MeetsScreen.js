@@ -3,7 +3,7 @@ import { FlatList, Pressable, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { api } from '../api';
 import { useAuth } from '../AuthContext';
-import { Btn, EmptyState, ErrorText } from '../components';
+import { Btn, EmptyState, ErrorText, PageIntro } from '../components';
 import { formatMeetDates, isUpcoming, meetLastDay } from '../format';
 import { can } from '../permissions';
 import { colors, styles } from '../styles';
@@ -42,7 +42,9 @@ export default function MeetsScreen({ navigation }) {
     .sort((a, b) => b.date.localeCompare(a.date));
   const sorted = [...upcomingMeets, ...pastMeets];
 
-  const intro = canCreate ? 'View upcoming and past meets, or add a new meet.' : 'View upcoming and past meets.';
+  const intro = canCreate
+    ? "Here's the season at a glance. See what's coming up, look back at past meets, or add a new one."
+    : "Here's the season at a glance. See what's coming up and look back at past meets.";
 
   return (
     <FlatList
@@ -53,10 +55,13 @@ export default function MeetsScreen({ navigation }) {
       ListHeaderComponent={
         <>
           <ErrorText>{error}</ErrorText>
-          <Text style={styles.muted}>{intro}</Text>
-          <Text style={[styles.muted, { marginBottom: 10 }]}>
-            {upcomingMeets.length} upcoming · {pastMeets.length} past
-          </Text>
+          <PageIntro
+            icon="trophy-outline"
+            tint={colors.primary}
+            background={colors.primarySoft}
+            message={intro}
+            stats={[`${upcomingMeets.length} coming up`, `${pastMeets.length} past`]}
+          />
           {canCreate ? (
             <Btn title="Create meet" icon="add-circle-outline" onPress={() => navigation.navigate('MeetForm')} />
           ) : null}

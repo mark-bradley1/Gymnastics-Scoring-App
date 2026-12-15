@@ -3,9 +3,9 @@ import { FlatList, Pressable, Text } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { api } from '../api';
 import { useAuth } from '../AuthContext';
-import { Btn, ErrorText } from '../components';
+import { Btn, ErrorText, PageIntro } from '../components';
 import { can } from '../permissions';
-import { styles } from '../styles';
+import { colors, styles } from '../styles';
 
 // Lists gyms. Tap a gym to see its gymnasts. Parents and admins can add a gym.
 export default function GymsScreen({ navigation }) {
@@ -33,7 +33,9 @@ export default function GymsScreen({ navigation }) {
     }, [load])
   );
 
-  const intro = canCreate ? 'View gyms and their gymnasts, or add a new gym.' : 'View gyms and their gymnasts.';
+  const intro = canCreate
+    ? "The gyms your gymnasts train at. Tap one to see who's there, or add a gym that isn't listed yet."
+    : "The gyms your gymnasts train at. Tap one to see who's there.";
 
   return (
     <FlatList
@@ -44,10 +46,13 @@ export default function GymsScreen({ navigation }) {
       ListHeaderComponent={
         <>
           <ErrorText>{error}</ErrorText>
-          <Text style={styles.muted}>{intro}</Text>
-          <Text style={[styles.muted, { marginBottom: 10 }]}>
-            {gyms.length} {gyms.length === 1 ? 'gym' : 'gyms'}
-          </Text>
+          <PageIntro
+            icon="business-outline"
+            tint="#B45309"
+            background={colors.warnSoft}
+            message={intro}
+            stats={[`${gyms.length} ${gyms.length === 1 ? 'gym' : 'gyms'}`]}
+          />
           {canCreate ? (
             <Btn title="Add gym" icon="add-circle-outline" onPress={() => navigation.navigate('GymForm')} />
           ) : null}

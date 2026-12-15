@@ -4,7 +4,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { api } from '../api';
 import { useAuth } from '../AuthContext';
 import { HeaderRight } from '../HomeButton';
-import { EmptyState, ErrorText } from '../components';
+import { EmptyState, ErrorText, PageIntro } from '../components';
 import { gymFullLabel } from '../format';
 import { FollowButton, FollowedDivider, FollowedHeading, splitFollowed, useFollows } from '../follows';
 import { formatLevel } from '../options';
@@ -79,14 +79,17 @@ export default function GymnastsScreen({ navigation }) {
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
       <ErrorText>{error}</ErrorText>
-      <Text style={styles.muted}>
-        {canAdd
-          ? 'View gymnasts and follow the ones you care about, or add a new gymnast.'
-          : 'View gymnasts and follow the ones you care about.'}
-      </Text>
-      <Text style={[styles.muted, { marginBottom: 10 }]}>
-        {gymnasts.length} {gymnasts.length === 1 ? 'gymnast' : 'gymnasts'}
-      </Text>
+      <PageIntro
+        icon="people-outline"
+        tint="#0E7490"
+        background="#CFFAFE"
+        message={
+          canAdd
+            ? "Everyone on the roster, in one place. Star the gymnasts you're cheering for and they'll stay at the top. Add a new gymnast anytime."
+            : "Everyone on the roster, in one place. Star the gymnasts you're cheering for and they'll stay at the top."
+        }
+        stats={[`${gymnasts.length} ${gymnasts.length === 1 ? 'gymnast' : 'gymnasts'}`]}
+      />
 
       {gymnasts.length === 0 ? (
         <EmptyState
