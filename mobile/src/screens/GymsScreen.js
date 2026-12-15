@@ -7,8 +7,7 @@ import { ErrorText } from '../components';
 import { can } from '../permissions';
 import { styles } from '../styles';
 
-// Lists gyms. Admins can add a gym with "+ Add" and tap a gym to change it.
-// Everyone else sees the list read-only.
+// Lists gyms. Tap a gym to see its gymnasts. Admins can add a gym with "+ Add".
 export default function GymsScreen({ navigation }) {
   const { user } = useAuth();
   const canManage = can.manageGyms(user);
@@ -58,8 +57,7 @@ export default function GymsScreen({ navigation }) {
       renderItem={({ item }) => (
         <Pressable
           style={({ pressed }) => [styles.card, { opacity: pressed ? 0.9 : 1 }]}
-          onPress={() => canManage && navigation.navigate('GymForm', { gymId: item.id })}
-          disabled={!canManage}
+          onPress={() => navigation.navigate('GymDetail', { gymId: item.id })}
         >
           <Text style={styles.bold}>{item.name}</Text>
           {item.abbreviation ? <Text style={styles.muted}>{item.abbreviation}</Text> : null}
