@@ -23,9 +23,9 @@ public class MeetController {
         this.resultsService = resultsService;
     }
 
-    // Only admins create, change, or delete meets
+    // Parents and admins create meets. Only admins change or delete them.
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN','PARENT')")
     public Meet createMeet(@Valid @RequestBody MeetDTO dto) {
         return meetService.createMeet(dto);
     }

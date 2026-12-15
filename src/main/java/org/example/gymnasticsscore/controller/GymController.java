@@ -19,9 +19,9 @@ public class GymController {
         this.gymService = gymService;
     }
 
-    // Only admins manage the gym list. Everyone can view it.
+    // Parents and admins add gyms. Only admins change or delete them. Everyone can view them.
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN','PARENT')")
     public Gym createGym(@Valid @RequestBody GymDTO dto) {
         return gymService.createGym(dto);
     }

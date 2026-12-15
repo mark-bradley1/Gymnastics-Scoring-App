@@ -1,7 +1,8 @@
 // What each account role can do. The server enforces the same rules; these checks only decide
 // which buttons and screens to show.
 //   ADMIN:     everything
-//   PARENT:    add, change, and delete their gymnasts; add/remove gymnasts in meets; enter scores
+//   PARENT:    add, change, and delete their gymnasts; add/remove gymnasts in meets; enter scores;
+//              create meets and gyms
 //   SUPPORTER: family members and others who only add, change, and delete scores
 
 export const ROLE_LABELS = {
@@ -40,6 +41,9 @@ const isParentOrAdmin = (user) => user?.role === 'ADMIN' || user?.role === 'PARE
 
 export const can = {
   isAdmin,
+  // Parents and admins can create meets and gyms. Only admins change or delete them.
+  createMeets: isParentOrAdmin,
+  createGyms: isParentOrAdmin,
   manageMeets: isAdmin,
   manageGyms: isAdmin,
   manageAccounts: isAdmin,
