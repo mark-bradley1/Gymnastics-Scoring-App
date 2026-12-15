@@ -14,7 +14,8 @@ export default function MeetFormScreen({ route, navigation }) {
   const meetId = route.params?.meetId;
   const isEdit = meetId != null;
   const { user } = useAuth();
-  const canManage = can.manageMeets(user);
+  // Parents and admins can create a meet. Only admins can change or delete one.
+  const canUse = isEdit ? can.manageMeets(user) : can.createMeets(user);
 
   const [name, setName] = useState('');
   const [date, setDate] = useState('');
@@ -83,10 +84,12 @@ export default function MeetFormScreen({ route, navigation }) {
     );
   };
 
-  if (!canManage) {
+  if (!canUse) {
     return (
       <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
-        <Text style={styles.muted}>Only admins can create or change meets.</Text>
+        <Text style={styles.muted}>
+          {isEdit ? 'Only admins can change meets.' : 'Only parents and admins can create meets.'}
+        </Text>
         {meetId ? <Text style={styles.muted}>{name}</Text> : null}
       </ScrollView>
     );
@@ -105,7 +108,7 @@ export default function MeetFormScreen({ route, navigation }) {
       />
       <ErrorText>{error}</ErrorText>
       <Btn title={isEdit ? 'Save changes' : 'Create meet'} onPress={save} disabled={busy} />
-      {isEdit ? <Btn variant="danger" title="Delete meet" onPress={confirmDelete} /> : null}
+      {isEdit && can.manageMeets(user) ? <Btn variant="danger" title="Delete meet" onPress={confirmDelete} /> : null}
     </ScrollView>
   );
 }

@@ -48,7 +48,7 @@ export default function HomeScreen({ navigation }) {
   const upcoming = meets.filter((m) => isUpcoming(meetLastDay(m))).sort((a, b) => a.date.localeCompare(b.date));
   const nextMeets = upcoming.slice(0, 3);
 
-  const showMeetActions = can.manageMeets(user);
+  const showMeetActions = can.createMeets(user);
   const showGymnastSection = can.manageGymnasts(user);
 
   const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;

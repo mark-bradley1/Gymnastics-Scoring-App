@@ -3,29 +3,20 @@ import { FlatList, Pressable, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { api } from '../api';
 import { useAuth } from '../AuthContext';
-import { EmptyState, ErrorText } from '../components';
+import { Btn, EmptyState, ErrorText } from '../components';
 import { formatMeetDates, isUpcoming, meetLastDay } from '../format';
 import { can } from '../permissions';
 import { colors, styles } from '../styles';
 
 export default function MeetsScreen({ navigation }) {
   const { user } = useAuth();
-  const canManage = can.manageMeets(user);
+  const canCreate = can.createMeets(user);
   const [meets, setMeets] = useState([]);
   const [error, setError] = useState('');
 
   useLayoutEffect(() => {
-    navigation.setOptions({
-      title: 'Meets',
-      headerRight: canManage
-        ? () => (
-            <Pressable onPress={() => navigation.navigate('MeetForm')} hitSlop={8}>
-              <Text style={styles.headerButton}>+ Add</Text>
-            </Pressable>
-          )
-        : undefined,
-    });
-  }, [navigation, canManage]);
+    navigation.setOptions({ title: 'Meets' });
+  }, [navigation]);
 
   const load = useCallback(async () => {
     try {
@@ -51,13 +42,23 @@ export default function MeetsScreen({ navigation }) {
     .sort((a, b) => b.date.localeCompare(a.date));
   const sorted = [...upcomingMeets, ...pastMeets];
 
+  const intro = canCreate ? 'View upcoming and past meets, or add a new meet.' : 'View upcoming and past meets.';
+
   return (
     <FlatList
       style={styles.screen}
       contentContainerStyle={styles.container}
       data={sorted}
       keyExtractor={(item) => String(item.id)}
-      ListHeaderComponent={<ErrorText>{error}</ErrorText>}
+      ListHeaderComponent={
+        <>
+          <ErrorText>{error}</ErrorText>
+          <Text style={[styles.muted, { marginBottom: 10 }]}>{intro}</Text>
+          {canCreate ? (
+            <Btn title="Create meet" icon="add-circle-outline" onPress={() => navigation.navigate('MeetForm')} />
+          ) : null}
+        </>
+      }
       renderItem={({ item, index }) => {
         const upcoming = isUpcoming(meetLastDay(item));
         // Line between the upcoming meets and the past meets
@@ -89,9 +90,9 @@ export default function MeetsScreen({ navigation }) {
         <EmptyState
           icon="trophy-outline"
           title="No meets yet"
-          message={canManage ? 'Create a meet, then add gymnasts to it.' : 'Meets will appear here once an admin adds them.'}
-          actionTitle={canManage ? 'Create a meet' : undefined}
-          onAction={canManage ? () => navigation.navigate('MeetForm') : undefined}
+          message={canCreate ? 'Create a meet, then add gymnasts to it.' : 'Meets will appear here once a parent or admin adds them.'}
+          actionTitle={canCreate ? 'Create a meet' : undefined}
+          onAction={canCreate ? () => navigation.navigate('MeetForm') : undefined}
         />
       }
     />
