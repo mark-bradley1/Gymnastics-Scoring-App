@@ -4,7 +4,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { api } from '../api';
 import { useAuth } from '../AuthContext';
 import { EmptyState, ErrorText } from '../components';
-import { gymShortLabel } from '../format';
+import { gymFullLabel } from '../format';
 import { FollowButton, FollowedDivider, FollowedHeading, splitFollowed, useFollows } from '../follows';
 import { formatLevel } from '../options';
 import { can, isLinkedTo } from '../permissions';
@@ -61,8 +61,9 @@ export default function GymnastsScreen({ navigation }) {
           <FollowButton following={followedIds.includes(item.id)} onPress={() => toggleFollow(item.id)} />
         </View>
         <Text style={styles.muted}>
-          {formatLevel(item.level)} · {item.gender} · {gymShortLabel(item.gym)}
+          {formatLevel(item.level)} · {item.gender}
         </Text>
+        <Text style={styles.muted}>{item.gym ? gymFullLabel(item.gym) : 'No gym'}</Text>
         <Text style={styles.muted}>
           Parents: {(item.parents || []).map((parent) => parent.displayName).join(', ') || 'None'}
         </Text>
