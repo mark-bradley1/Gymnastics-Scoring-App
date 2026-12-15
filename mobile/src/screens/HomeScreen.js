@@ -100,18 +100,8 @@ export default function HomeScreen({ navigation }) {
           title="Gyms"
           subtitle={plural(gyms.length, 'gym')}
           onPress={() => navigation.navigate('Gyms')}
+          fullWidth
         />
-        {showMeetActions ? (
-          <Tile
-            icon="add-circle-outline"
-            tint={colors.success}
-            background={colors.successSoft}
-            title="New meet"
-            subtitle="Create one"
-            onPress={() => navigation.navigate('MeetForm')}
-            last
-          />
-        ) : null}
       </View>
 
       <Text style={styles.sectionTitle}>Upcoming meets</Text>
@@ -200,11 +190,16 @@ export default function HomeScreen({ navigation }) {
   );
 }
 
-function Tile({ icon, tint, background, title, subtitle, onPress, last }) {
+function Tile({ icon, tint, background, title, subtitle, onPress, last, fullWidth }) {
   return (
     <Pressable
       onPress={onPress}
-      style={({ pressed }) => [styles.tile, last && styles.tileLast, { opacity: pressed ? 0.9 : 1 }]}
+      style={({ pressed }) => [
+        styles.tile,
+        last && styles.tileLast,
+        fullWidth && { marginRight: 0 },
+        { opacity: pressed ? 0.9 : 1 },
+      ]}
     >
       <View style={[styles.tileIcon, { backgroundColor: background }]}>
         <Ionicons name={icon} size={22} color={tint} />
