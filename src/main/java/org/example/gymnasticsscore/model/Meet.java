@@ -16,6 +16,9 @@ public class Meet {
     // Optional venue or address. The app links it to Apple Maps and Google Maps.
     private String location;
 
+    // The account that created the meet. Its parent can change it; null for meets made before this was tracked.
+    private Long createdById;
+
     public Long getId() {
         return id;
     }
@@ -46,5 +49,13 @@ public class Meet {
 
     public void setLocation(String location) {
         this.location = location;
+    }
+
+    public Long getCreatedById() {
+        return createdById;
+    }
+
+    public void setCreatedById(Long createdById) {
+        this.createdById = createdById;
     }
 }

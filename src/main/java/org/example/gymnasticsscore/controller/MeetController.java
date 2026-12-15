@@ -4,9 +4,11 @@ import jakarta.validation.Valid;
 import org.example.gymnasticsscore.dto.MeetDTO;
 import org.example.gymnasticsscore.dto.MeetResultsDTO.MeetResults;
 import org.example.gymnasticsscore.model.Meet;
+import org.example.gymnasticsscore.service.AppUserService;
 import org.example.gymnasticsscore.service.MeetService;
 import org.example.gymnasticsscore.service.ResultsService;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,17 +19,20 @@ public class MeetController {
 
     private final MeetService meetService;
     private final ResultsService resultsService;
+    private final AppUserService appUserService;
 
-    public MeetController(MeetService meetService, ResultsService resultsService) {
+    public MeetController(MeetService meetService, ResultsService resultsService, AppUserService appUserService) {
         this.meetService = meetService;
         this.resultsService = resultsService;
+        this.appUserService = appUserService;
     }
 
-    // Parents and admins create meets. Only admins change or delete them.
+    // Parents and admins create meets. A parent can change the meets they created; admins can change any.
+    // Only admins delete meets.
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN','PARENT')")
-    public Meet createMeet(@Valid @RequestBody MeetDTO dto) {
-        return meetService.createMeet(dto);
+    public Meet createMeet(@Valid @RequestBody MeetDTO dto, Authentication authentication) {
+        return meetService.createMeet(dto, appUserService.getCurrentUser(authentication));
     }
 
     @GetMapping
@@ -47,12 +52,13 @@ public class MeetController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN','PARENT')")
     public Meet updateMeet(
             @PathVariable Long id,
-            @Valid @RequestBody MeetDTO dto) {
+            @Valid @RequestBody MeetDTO dto,
+            Authentication authentication) {
 
-        return meetService.updateMeet(id, dto);
+        return meetService.updateMeet(id, dto, appUserService.getCurrentUser(authentication));
     }
 
     @DeleteMapping("/{id}")

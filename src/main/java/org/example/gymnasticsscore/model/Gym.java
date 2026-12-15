@@ -16,6 +16,9 @@ public class Gym {
     // Optional short form used in lists, e.g. "SLGC" for "Saint Louis Gym Center"
     private String abbreviation;
 
+    // The account that added the gym. Its parent can change it; null for gyms added before this was tracked.
+    private Long createdById;
+
     @OneToMany(mappedBy = "gym")
     @JsonIgnore
     private List<Gymnast> gymnasts;
@@ -42,6 +45,14 @@ public class Gym {
 
     public void setAbbreviation(String abbreviation) {
         this.abbreviation = abbreviation;
+    }
+
+    public Long getCreatedById() {
+        return createdById;
+    }
+
+    public void setCreatedById(Long createdById) {
+        this.createdById = createdById;
     }
 
     public List<Gymnast> getGymnasts() {

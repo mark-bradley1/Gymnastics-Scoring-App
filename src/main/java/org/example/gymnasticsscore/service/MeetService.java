@@ -3,13 +3,16 @@ package org.example.gymnasticsscore.service;
 import org.example.gymnasticsscore.dto.MeetDTO;
 import org.example.gymnasticsscore.exception.BusinessRuleException;
 import org.example.gymnasticsscore.exception.ResourceNotFoundException;
+import org.example.gymnasticsscore.model.AppUser;
 import org.example.gymnasticsscore.model.Meet;
+import org.example.gymnasticsscore.model.Role;
 import org.example.gymnasticsscore.model.Scores;
 import org.example.gymnasticsscore.repository.ManualPlaceRepository;
 import org.example.gymnasticsscore.repository.MeetEntryRepository;
 import org.example.gymnasticsscore.repository.MeetRepository;
 import org.example.gymnasticsscore.repository.ScoresRepository;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,12 +39,14 @@ public class MeetService {
         this.allowDeleteWithScores = allowDeleteWithScores;
     }
 
-    public Meet createMeet(MeetDTO dto) {
+    // Records which account created the meet, so its parent can change it later
+    public Meet createMeet(MeetDTO dto, AppUser currentUser) {
         Meet meet = new Meet();
 
         meet.setName(dto.getName());
         meet.setDate(dto.getDate());
         meet.setLocation(cleanLocation(dto.getLocation()));
+        meet.setCreatedById(currentUser.getId());
 
         return meetRepository.save(meet);
     }
@@ -55,16 +60,25 @@ public class MeetService {
                 .orElseThrow(() -> new ResourceNotFoundException("Meet not found"));
     }
 
-    public Meet updateMeet(Long id, MeetDTO dto) {
-
+    // The parent who created the meet, or an admin, can change it
+    public Meet updateMeet(Long id, MeetDTO dto, AppUser currentUser) {
         Meet meet = meetRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Meet not found"));
+
+        requireCreatorOrAdmin(meet, currentUser);
 
         meet.setName(dto.getName());
         meet.setDate(dto.getDate());
         meet.setLocation(cleanLocation(dto.getLocation()));
 
         return meetRepository.save(meet);
+    }
+
+    private void requireCreatorOrAdmin(Meet meet, AppUser currentUser) {
+        boolean isCreator = meet.getCreatedById() != null && meet.getCreatedById().equals(currentUser.getId());
+        if (!isCreator && currentUser.getRole() != Role.ADMIN) {
+            throw new AccessDeniedException("Only the parent who created this meet or an admin can change it");
+        }
     }
 
     // Blank location is stored as null so "no location" is consistent
