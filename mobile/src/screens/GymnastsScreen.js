@@ -9,7 +9,7 @@ import { gymFullLabel } from '../format';
 import { FollowButton, FollowedDivider, FollowedHeading, splitFollowed, useFollows } from '../follows';
 import { formatLevel } from '../options';
 import { can, isLinkedTo } from '../permissions';
-import { styles } from '../styles';
+import { colors, styles } from '../styles';
 
 export default function GymnastsScreen({ navigation }) {
   const { user } = useAuth();
@@ -81,8 +81,8 @@ export default function GymnastsScreen({ navigation }) {
       <ErrorText>{error}</ErrorText>
       <PageIntro
         icon="people-outline"
-        tint="#0E7490"
-        background="#CFFAFE"
+        tint={colors.primary}
+        background={colors.primarySoft}
         message={
           canAdd
             ? "Everyone on the roster, in one place. Star the gymnasts you're cheering for and they'll stay at the top. Add a new gymnast anytime."

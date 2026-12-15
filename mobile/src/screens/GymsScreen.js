@@ -48,8 +48,8 @@ export default function GymsScreen({ navigation }) {
           <ErrorText>{error}</ErrorText>
           <PageIntro
             icon="business-outline"
-            tint="#B45309"
-            background={colors.warnSoft}
+            tint={colors.primary}
+            background={colors.primarySoft}
             message={intro}
             stats={[`${gyms.length} ${gyms.length === 1 ? 'gym' : 'gyms'}`]}
           />
