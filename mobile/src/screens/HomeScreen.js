@@ -75,12 +75,12 @@ export default function HomeScreen({ navigation }) {
 
       <View style={styles.tileRow}>
         <Tile
-          icon="trophy-outline"
-          tint={colors.primary}
-          background={colors.primarySoft}
-          title="Meets"
-          subtitle={plural(meets.length, 'total')}
-          onPress={() => navigation.navigate('Meets')}
+          icon="business-outline"
+          tint="#B45309"
+          background={colors.warnSoft}
+          title="Gyms"
+          subtitle={plural(gyms.length, 'gym')}
+          onPress={() => navigation.navigate('Gyms')}
         />
         <Tile
           icon="people-outline"
@@ -94,12 +94,12 @@ export default function HomeScreen({ navigation }) {
       </View>
       <View style={styles.tileRow}>
         <Tile
-          icon="business-outline"
-          tint="#B45309"
-          background={colors.warnSoft}
-          title="Gyms"
-          subtitle={plural(gyms.length, 'gym')}
-          onPress={() => navigation.navigate('Gyms')}
+          icon="trophy-outline"
+          tint={colors.primary}
+          background={colors.primarySoft}
+          title="Meets"
+          subtitle={plural(meets.length, 'total')}
+          onPress={() => navigation.navigate('Meets')}
           fullWidth
         />
       </View>
