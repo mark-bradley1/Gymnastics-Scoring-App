@@ -5,6 +5,7 @@ import { api } from '../api';
 import { showConfirm } from '../confirm';
 import { openInMaps, showAppleMaps } from '../maps';
 import { useAuth } from '../AuthContext';
+import { HeaderRight } from '../HomeButton';
 import { can } from '../permissions';
 import { Btn, ErrorText } from '../components';
 import { formatMeetDates } from '../format';
@@ -29,13 +30,15 @@ export default function MeetDetailScreen({ route, navigation }) {
   useLayoutEffect(() => {
     navigation.setOptions({
       title: meetName,
-      headerRight: canManageMeet
-        ? () => (
+      headerRight: () => (
+        <HeaderRight>
+          {canManageMeet ? (
             <Pressable onPress={() => navigation.navigate('MeetForm', { meetId })}>
               <Text style={styles.headerButton}>Edit</Text>
             </Pressable>
-          )
-        : undefined,
+          ) : null}
+        </HeaderRight>
+      ),
     });
   }, [navigation, meetName, meetId, canManageMeet]);
 

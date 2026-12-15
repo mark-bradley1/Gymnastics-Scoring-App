@@ -3,6 +3,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { api } from '../api';
 import { useAuth } from '../AuthContext';
+import { HeaderRight } from '../HomeButton';
 import { showConfirm } from '../confirm';
 import { Btn, ErrorText, Field } from '../components';
 import { EVENT_LABELS, formatScore } from '../events';
@@ -62,13 +63,15 @@ export default function GymnastDetailScreen({ route, navigation }) {
   useLayoutEffect(() => {
     navigation.setOptions({
       title: gymnast ? gymnast.name : 'Gymnast',
-      headerRight: isOwnerOrAdmin
-        ? () => (
+      headerRight: () => (
+        <HeaderRight>
+          {isOwnerOrAdmin ? (
             <Pressable onPress={() => navigation.navigate('GymnastForm', { gymnastId })}>
               <Text style={styles.headerButton}>Edit</Text>
             </Pressable>
-          )
-        : undefined,
+          ) : null}
+        </HeaderRight>
+      ),
     });
   }, [navigation, gymnast, isOwnerOrAdmin, gymnastId]);
 

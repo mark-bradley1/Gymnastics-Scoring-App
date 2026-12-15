@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
-import { NavigationContainer, useNavigation } from '@react-navigation/native';
+import { ActivityIndicator, View } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
-import { Ionicons } from '@expo/vector-icons';
 
 import { api, setCredentials } from './src/api';
 import { AuthContext } from './src/AuthContext';
+import { HomeButton } from './src/HomeButton';
 import { clearCredentials, loadCredentials, saveCredentials } from './src/session';
 import { colors, headerOptions, styles } from './src/styles';
 import LoginScreen from './src/screens/LoginScreen';
@@ -27,21 +27,7 @@ import ChangePasswordScreen from './src/screens/ChangePasswordScreen';
 
 const Stack = createNativeStackNavigator();
 
-// Button in the header of every signed-in screen that returns to the Home screen.
-function HomeButton() {
-  const navigation = useNavigation();
-  return (
-    <Pressable
-      onPress={() => navigation.navigate('Home')}
-      hitSlop={8}
-      accessibilityLabel="Go to Home"
-      style={{ paddingHorizontal: 8 }}
-    >
-      <Ionicons name="home-outline" size={22} color={colors.primary} />
-    </Pressable>
-  );
-}
-
+// Every signed-in screen has a Home button in its header
 const signedInHeaderOptions = { ...headerOptions, headerRight: () => <HomeButton /> };
 
 export default function App() {

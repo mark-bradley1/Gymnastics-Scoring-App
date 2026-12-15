@@ -3,6 +3,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { api } from '../api';
 import { useAuth } from '../AuthContext';
+import { HeaderRight } from '../HomeButton';
 import { EmptyState, ErrorText } from '../components';
 import { gymFullLabel } from '../format';
 import { FollowButton, FollowedDivider, FollowedHeading, splitFollowed, useFollows } from '../follows';
@@ -20,13 +21,15 @@ export default function GymnastsScreen({ navigation }) {
   useLayoutEffect(() => {
     navigation.setOptions({
       title: 'Gymnasts',
-      headerRight: canAdd
-        ? () => (
+      headerRight: () => (
+        <HeaderRight>
+          {canAdd ? (
             <Pressable onPress={() => navigation.navigate('GymnastForm')}>
               <Text style={styles.headerButton}>+ Add</Text>
             </Pressable>
-          )
-        : undefined,
+          ) : null}
+        </HeaderRight>
+      ),
     });
   }, [navigation, canAdd]);
 
