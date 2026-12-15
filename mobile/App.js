@@ -18,6 +18,7 @@ import GymnastsScreen from './src/screens/GymnastsScreen';
 import GymnastFormScreen from './src/screens/GymnastFormScreen';
 import GymnastDetailScreen from './src/screens/GymnastDetailScreen';
 import GymsScreen from './src/screens/GymsScreen';
+import GymFormScreen from './src/screens/GymFormScreen';
 import EnterScoreScreen from './src/screens/EnterScoreScreen';
 import ResultsScreen from './src/screens/ResultsScreen';
 import AccountsScreen from './src/screens/AccountsScreen';
@@ -107,6 +108,7 @@ export default function App() {
             <Stack.Screen name="GymnastForm" component={GymnastFormScreen} />
             <Stack.Screen name="GymnastDetail" component={GymnastDetailScreen} options={{ title: 'Gymnast' }} />
             <Stack.Screen name="Gyms" component={GymsScreen} options={{ title: 'Gyms' }} />
+            <Stack.Screen name="GymForm" component={GymFormScreen} />
             <Stack.Screen name="EnterScore" component={EnterScoreScreen} options={{ title: 'Enter Scores' }} />
             <Stack.Screen name="Results" component={ResultsScreen} options={{ title: 'Results' }} />
             <Stack.Screen name="Accounts" component={AccountsScreen} options={{ title: 'Accounts' }} />
