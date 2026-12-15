@@ -3,29 +3,20 @@ import { FlatList, Pressable, Text } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { api } from '../api';
 import { useAuth } from '../AuthContext';
-import { ErrorText } from '../components';
+import { Btn, ErrorText } from '../components';
 import { can } from '../permissions';
 import { styles } from '../styles';
 
-// Lists gyms. Tap a gym to see its gymnasts. Admins can add a gym with "+ Add".
+// Lists gyms. Tap a gym to see its gymnasts. Parents and admins can add a gym.
 export default function GymsScreen({ navigation }) {
   const { user } = useAuth();
-  const canManage = can.manageGyms(user);
+  const canCreate = can.createGyms(user);
   const [gyms, setGyms] = useState([]);
   const [error, setError] = useState('');
 
   useLayoutEffect(() => {
-    navigation.setOptions({
-      title: 'Gyms',
-      headerRight: canManage
-        ? () => (
-            <Pressable onPress={() => navigation.navigate('GymForm')} hitSlop={8}>
-              <Text style={styles.headerButton}>+ Add</Text>
-            </Pressable>
-          )
-        : undefined,
-    });
-  }, [navigation, canManage]);
+    navigation.setOptions({ title: 'Gyms' });
+  }, [navigation]);
 
   const load = useCallback(async () => {
     try {
@@ -42,6 +33,8 @@ export default function GymsScreen({ navigation }) {
     }, [load])
   );
 
+  const intro = canCreate ? 'View gyms and their gymnasts, or add a new gym.' : 'View gyms and their gymnasts.';
+
   return (
     <FlatList
       style={styles.screen}
@@ -51,7 +44,10 @@ export default function GymsScreen({ navigation }) {
       ListHeaderComponent={
         <>
           <ErrorText>{error}</ErrorText>
-          {!canManage ? <Text style={styles.muted}>Only admins can add or change gyms.</Text> : null}
+          <Text style={[styles.muted, { marginBottom: 10 }]}>{intro}</Text>
+          {canCreate ? (
+            <Btn title="Add gym" icon="add-circle-outline" onPress={() => navigation.navigate('GymForm')} />
+          ) : null}
         </>
       }
       renderItem={({ item }) => (

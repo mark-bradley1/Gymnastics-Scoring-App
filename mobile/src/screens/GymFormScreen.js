@@ -13,7 +13,8 @@ export default function GymFormScreen({ route, navigation }) {
   const gymId = route.params?.gymId;
   const isEdit = gymId != null;
   const { user } = useAuth();
-  const canManage = can.manageGyms(user);
+  // Parents and admins can add a gym. Only admins can change or delete one.
+  const canUse = isEdit ? can.manageGyms(user) : can.createGyms(user);
 
   const [name, setName] = useState('');
   const [abbreviation, setAbbreviation] = useState('');
@@ -79,10 +80,12 @@ export default function GymFormScreen({ route, navigation }) {
     ]);
   };
 
-  if (!canManage) {
+  if (!canUse) {
     return (
       <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
-        <Text style={styles.muted}>Only admins can add or change gyms.</Text>
+        <Text style={styles.muted}>
+          {isEdit ? 'Only admins can change gyms.' : 'Only parents and admins can add gyms.'}
+        </Text>
       </ScrollView>
     );
   }
@@ -100,7 +103,7 @@ export default function GymFormScreen({ route, navigation }) {
       />
       <ErrorText>{error}</ErrorText>
       <Btn title={isEdit ? 'Save changes' : 'Add gym'} onPress={save} disabled={busy} />
-      {isEdit ? <Btn variant="danger" title="Delete gym" onPress={confirmDelete} /> : null}
+      {isEdit && can.manageGyms(user) ? <Btn variant="danger" title="Delete gym" onPress={confirmDelete} /> : null}
     </ScrollView>
   );
 }
