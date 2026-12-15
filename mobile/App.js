@@ -3,6 +3,8 @@ import { ActivityIndicator, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
+import { useFonts } from 'expo-font';
+import { Nunito_400Regular, Nunito_600SemiBold, Nunito_700Bold } from '@expo-google-fonts/nunito';
 
 import { api, setCredentials } from './src/api';
 import { AuthContext } from './src/AuthContext';
@@ -31,6 +33,7 @@ const Stack = createNativeStackNavigator();
 const signedInHeaderOptions = { ...headerOptions, headerRight: () => <HomeButton /> };
 
 export default function App() {
+  const [fontsLoaded] = useFonts({ Nunito_400Regular, Nunito_600SemiBold, Nunito_700Bold });
   const [user, setUser] = useState(null);
   const [checking, setChecking] = useState(true);
 
@@ -73,7 +76,7 @@ export default function App() {
 
   const auth = useMemo(() => ({ user, signOut }), [user]);
 
-  if (checking) {
+  if (checking || !fontsLoaded) {
     return (
       <View style={[styles.center, { backgroundColor: colors.bg }]}>
         <ActivityIndicator size="large" color={colors.primary} />

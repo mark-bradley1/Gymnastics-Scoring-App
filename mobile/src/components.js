@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, shadow, styles } from './styles';
+import { colors, fonts, radius, shadow, styles } from './styles';
 
 export function Btn({ title, onPress, variant = 'primary', disabled = false, icon }) {
   const isPrimary = variant === 'primary';
@@ -191,7 +191,7 @@ const introStyles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: 12,
   },
-  message: { flex: 1, fontSize: 15, lineHeight: 22, color: colors.text },
+  message: { flex: 1, fontFamily: fonts.regular, fontSize: 16, lineHeight: 23, color: colors.text },
   statRow: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 12 },
   stat: {
     backgroundColor: colors.surface,
@@ -201,7 +201,7 @@ const introStyles = StyleSheet.create({
     marginRight: 8,
     marginTop: 4,
   },
-  statText: { fontSize: 13, fontWeight: '700' },
+  statText: { fontFamily: fonts.bold, fontSize: 13 },
 });
 
 // Friendly placeholder for lists with no items

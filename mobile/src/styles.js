@@ -22,6 +22,13 @@ export const colors = {
 
 export const radius = { sm: 8, md: 12, lg: 16, pill: 999 };
 
+// Nunito is a rounded font that feels warmer than the phone's default. Loaded in App.js.
+export const fonts = {
+  regular: 'Nunito_400Regular',
+  semibold: 'Nunito_600SemiBold',
+  bold: 'Nunito_700Bold',
+};
+
 export const shadow = {
   shadowColor: '#1F2937',
   shadowOffset: { width: 0, height: 2 },
